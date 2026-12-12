@@ -1,0 +1,72 @@
+// My Perfect Treehouse · world.js
+// ======================================================= Landschaft
+const ground=mesh(new T.PlaneGeometry(500,500),mat.grass);flat(ground);ground.receiveShadow=true;
+const path=flat(mesh(new T.PlaneGeometry(3.2,44),mat.dirt,0,0.02,34));
+const tree=new T.Group();scene.add(tree);
+mesh(cyl(1.3,2.0,22,20),mat.bark,0,11,0,tree);
+for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.3,r=mesh(new T.ConeGeometry(.7,2.6,6),mat.bark,Math.cos(a)*2,.6,Math.sin(a)*2,tree);r.rotation.z=Math.cos(a)*1.1;r.rotation.x=-Math.sin(a)*1.1;}
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.5,y=12.5+i*1.2,b=mesh(cyl(.25,.45,6,8),mat.bark,Math.cos(a)*2.6,y,Math.sin(a)*2.6,tree);b.lookAt(Math.cos(a)*8,y+3,Math.sin(a)*8);b.rotateX(Math.PI/2);}
+const LEAVES=[];
+for(let i=0;i<26;i++){const a=R()*Math.PI*2,r=R()*6,y=13+R()*9,s=2.2+R()*2.6;LEAVES.push(mesh(new T.IcosahedronGeometry(s,1),[mat.leaf,mat.leaf2,mat.leaf3][i%3],Math.cos(a)*r,y,Math.sin(a)*r,tree));}
+const FC=V(0,0,4);
+const FR=[-40,40,-98,-29];
+{
+ const pts=[];for(let i=0;i<700&&pts.length<260;i++){const a=R()*Math.PI*2,r=40+R()*60,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(Math.abs(x)<5&&z>30)continue;if(x>4&&z>11&&z<20)continue;if(inRect(FR,x,z,3))continue;pts.push([x,z,.8+R()*.8,R()<.55]);}
+ for(const [x,z] of [[-24,-12],[-28,0],[30,-14],[31,8],[-30,16],[26,30],[-26,34],[18,-18],[-16,-20]])pts.push([x,z,.9+R()*.4,R()<.5]);
+ const pines=pts.filter(p=>p[3]),rounds=pts.filter(p=>!p[3]);
+ const trunkI=new T.InstancedMesh(cyl(.25,.38,1,7),mat.stem,pts.length),coneI=new T.InstancedMesh(new T.ConeGeometry(1,1,8),mat.pine,pines.length*3),ballI=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),mat.round,rounds.length*3);
+ const m=new T.Matrix4(),q=new T.Quaternion(),s=V(),p=V(),e=new T.Euler();
+ pts.forEach((t,i)=>{m.compose(p.set(t[0],1.5*t[2],t[1]),q,s.set(t[2],3*t[2],t[2]));trunkI.setMatrixAt(i,m);});
+ pines.forEach((t,i)=>{for(let k=0;k<3;k++){q.setFromEuler(e.set(0,R()*3,0));m.compose(p.set(t[0],(3+k*1.7)*t[2],t[1]),q,s.set((2.6-k*.6)*t[2],3*t[2],(2.6-k*.6)*t[2]));coneI.setMatrixAt(i*3+k,m);}});
+ q.set(0,0,0,1);
+ rounds.forEach((t,i)=>{for(let k=0;k<3;k++){m.compose(p.set(t[0]+(k-1)*.9*t[2],(4.2+k%2*1.1)*t[2],t[1]+(k%2?-.6:.4)),q,s.set((2.4-k*.3)*t[2],(2.1-k*.2)*t[2],(2.4-k*.3)*t[2]));ballI.setMatrixAt(i*3+k,m);}});
+ [trunkI,coneI,ballI].forEach(o=>{o.castShadow=true;o.receiveShadow=true;scene.add(o);});
+}
+
+// ======================================================= Wilder Wald (Landschaft)
+const FT=[],FTD=[];let ftMeshes=null;
+{
+ const okp=(x,z)=>!(Math.abs(x)<3)&&!(z>-67&&z<-56)&&Math.hypot(x-25,z+50)>8&&Math.hypot(x+22,z+75)>7&&!(z>-37&&Math.abs(x)<9);
+ const pts=[];let tries=0;
+ while(pts.length<175&&tries<6000){tries++;const x=FR[0]+1+R()*(FR[1]-FR[0]-2),z=FR[2]+1+R()*(FR[3]-FR[2]-2);if(!okp(x,z))continue;if(pts.some(p=>(p[0]-x)**2+(p[1]-z)**2<6.5))continue;pts.push([x,z,.85+R()*.7,R()<.6]);}
+ const pines=pts.filter(p=>p[3]).length,rounds=pts.length-pines;
+ const trunkI=new T.InstancedMesh(cyl(.25,.38,1,7),mat.stem,pts.length),coneI=new T.InstancedMesh(new T.ConeGeometry(1,1,8),mat.pine2,pines*3),ballI=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),mat.round,rounds*3);
+ const q=new T.Quaternion(),sc=V(),p=V(),e=new T.Euler();let ci=0,bi=0;
+ pts.forEach((t,i)=>{const d={x:t[0],z:t[1],idx:[],hid:false};const m=new T.Matrix4().compose(p.set(t[0],1.5*t[2],t[1]),q.set(0,0,0,1),sc.set(t[2],3*t[2],t[2]));trunkI.setMatrixAt(i,m);d.idx.push([trunkI,i,m]);
+  if(t[3]){for(let k=0;k<3;k++){q.setFromEuler(e.set(0,R()*3,0));const m2=new T.Matrix4().compose(p.set(t[0],(3+k*1.7)*t[2],t[1]),q,sc.set((2.6-k*.6)*t[2],3*t[2],(2.6-k*.6)*t[2]));coneI.setMatrixAt(ci,m2);d.idx.push([coneI,ci,m2]);ci++;}}
+  else{for(let k=0;k<3;k++){const m2=new T.Matrix4().compose(p.set(t[0]+(k-1)*.9*t[2],(4.2+k%2*1.1)*t[2],t[1]+(k%2?-.6:.4)),q.set(0,0,0,1),sc.set((2.4-k*.3)*t[2],(2.1-k*.2)*t[2],(2.4-k*.3)*t[2]));ballI.setMatrixAt(bi,m2);d.idx.push([ballI,bi,m2]);bi++;}}
+  FT.push({x:t[0],z:t[1],r:.45*t[2]});FTD.push(d);});
+ ftMeshes=[trunkI,coneI,ballI];ftMeshes.forEach(o=>{o.castShadow=true;o.receiveShadow=true;scene.add(o);});
+ const ffT=grassTex.clone();ffT.needsUpdate=true;ffT.repeat.set(7,7);const fl=flat(mesh(new T.PlaneGeometry(FR[1]-FR[0],FR[3]-FR[2]+4),M(0x7f9466,{map:ffT}),0,.01,(FR[2]+FR[3])/2-2));fl.receiveShadow=true;
+ flat(mesh(new T.PlaneGeometry(3,FR[3]-FR[2]),mat.dirt,0,.025,(FR[2]+FR[3])/2));
+ flat(mesh(new T.PlaneGeometry(FR[1]-FR[0]+20,4),mat.water,0,.06,-62));
+ for(let i=0;i<40;i++){const x=FR[0]-8+i*2.4;for(const z of [-64.2,-59.8])mesh(new T.DodecahedronGeometry(.35+R()*.3,0),mat.stone,x+R(),.1,z+(R()-.5)*.4);}
+ mesh(bx(2.8,.2,5.4),mat.plank,0,.18,-62);for(const x of [-1.35,1.35]){mesh(bx(.1,.1,5.4),mat.wood,x,1,-62);for(let i=0;i<4;i++)mesh(cyl(.06,.07,.9,6),mat.dark,x,.6,-64.5+i*1.65);}
+ const rock=mesh(new T.DodecahedronGeometry(4,1),MC(0x8a8478),25,1,-51);rock.scale.set(1.1,.75,.9);mesh(bx(1.6,1.9,.3),MC(0x141414),25,1,-47.25);
+ for(let i=0;i<3;i++)mesh(bx(.15,.15,1.4),mat.stem,24.2+i*.8,.08,-45.6);
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const g=mesh(cyl(.06,.08,.25,6),mat.white,-22+Math.cos(a)*3,.12,-75+Math.sin(a)*3);mesh(new T.SphereGeometry(.22,10,6,0,Math.PI*2,0,Math.PI/2),M(0x7ad1ff,{emissive:0x3aa0ff,emissiveIntensity:.8}),-22+Math.cos(a)*3,.24,-75+Math.sin(a)*3);}
+ for(let i=0;i<160;i++){const x=FR[0]+R()*(FR[1]-FR[0]),z=FR[2]+R()*(FR[3]-FR[2]);if(z>-66&&z<-58)continue;const f=mesh(new T.ConeGeometry(.35,.6,5),MC(0x26481c),x,.3,z);f.castShadow=false;}
+ const sg=mesh(new T.PlaneGeometry(2.2,.5),new T.MeshStandardMaterial({map:signTex('BRÜCKENZOLL 150 €',24)}),-3,1.6,-56.3);mesh(cyl(.06,.06,1.6,6),mat.dark,-3,.8,-56.35);
+}
+function updForestCut(){if(!ftMeshes)return;const px=P.pos.x,pz=P.pos.z,inF=pz<-28;const zero=new T.Matrix4().makeScale(0,0,0);let ch=false;
+ for(const d of FTD){const hid=inF&&Math.abs(d.x-px)<7&&d.z>pz-1.5&&d.z<pz+12;if(hid!==d.hid){d.hid=hid;ch=true;for(const [im,i,m] of d.idx)im.setMatrixAt(i,hid?zero:m);}}
+ if(ch)ftMeshes.forEach(o=>o.instanceMatrix.needsUpdate=true);}
+const NOGRASS=[[-1.8,1.8,12,60],[-23,-14,5,13.2],[7,27.5,7.5,14],[-30.5,-24.5,3.5,8.8],[-27,-25,13.5,17],[-24.5,-13.5,13,16.8],[6,60,13.4,17.8],[-22,-13,19,26],[-15,15,-15,6],[15.5,27.5,-7.5,3.5],[12,18,19,25],[5,8,24,27]];
+{
+ const n=4500,gI=new T.InstancedMesh(new T.ConeGeometry(.05,.45,3),mat.bush,n);const m=new T.Matrix4(),q=new T.Quaternion(),s=V(),p=V(),e=new T.Euler(),c=new T.Color();let k=0;
+ for(let i=0;i<n*3&&k<n;i++){const a=R()*Math.PI*2,r=Math.sqrt(R())*38,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(NOGRASS.some(g=>inRect(g,x,z)))continue;
+  q.setFromEuler(e.set((R()-.5)*.5,R()*3,(R()-.5)*.5));const sc=.6+R()*.9;m.compose(p.set(x,.18*sc,z),q,s.set(sc,sc,sc));gI.setMatrixAt(k,m);gI.setColorAt(k,c.setHSL(.24+R()*.08,.45+R()*.2,.22+R()*.18));k++;}
+ gI.count=k;gI.receiveShadow=true;scene.add(gI);
+ const fl=[0xffffff,0xffd23f,0xe55b8f,0x9b7be8,0xff8a3d];
+ for(let i=0;i<260;i++){const a=R()*Math.PI*2,r=6+Math.sqrt(R())*32,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(NOGRASS.some(g=>inRect(g,x,z,1)))continue;mesh(new T.SphereGeometry(.07,6,4),MC(fl[i%5]),x,.22,z).castShadow=false;}
+ for(let i=0;i<70;i++){const a=R()*Math.PI*2,r=10+R()*28,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(NOGRASS.some(g=>inRect(g,x,z,1.5)))continue;const b=mesh(new T.IcosahedronGeometry(.35+R()*.45,1),mat.bush,x,.2,z);b.scale.y=.65;}
+ for(let i=0;i<25;i++){const a=R()*Math.PI*2,r=10+R()*28,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(NOGRASS.some(g=>inRect(g,x,z,1.5)))continue;const b=mesh(new T.DodecahedronGeometry(.3+R()*.4,0),mat.stone,x,.12,z);b.scale.y=.55;}
+}
+
+// ======================================================= Overlays
+const ov=$('ov'),pv=V();
+function mkEl(html,cls){const e=document.createElement('div');e.className='lb '+(cls||'');e.innerHTML=html;ov.appendChild(e);return e;}
+function place(e,p,dy){pv.set(p.x,p.y+(dy||0),p.z).project(camera);if(pv.z>1||pv.z<-1){e.style.display='none';return;}e.style.display='';e.style.left=((pv.x+1)/2*innerWidth).toFixed(1)+'px';e.style.top=((1-pv.y)/2*innerHeight).toFixed(1)+'px';}
+const floats=[];
+function float(p,txt,col){const e=mkEl(txt,'fl');if(col)e.style.color=col;floats.push({e,p:p.clone(),t:1.4});}
+const ringEl=mkEl('','ring');ringEl.style.display='none';let ringVal=-1;
