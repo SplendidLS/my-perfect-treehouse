@@ -54,3 +54,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#a8d4ec;font-family:Nu
 .it input.nm-in:focus{outline:none;border-color:#f2b33d}
 .it .btn2,.it label.btn2{display:inline-block;border:0;border-radius:12px;padding:9px 12px;min-height:40px;box-sizing:border-box;font:900 14px Nunito,system-ui;background:#7a4e26;color:#fff;cursor:pointer;line-height:22px}
 .tabs button{font-size:12px}
+.hpbar{width:74px;height:7px;background:rgba(0,0,0,.5);border-radius:4px;transform:translate(-50%,-100%)}
+.hpbar i{display:block;height:100%;width:100%;background:#e5533d;border-radius:4px}
+.hpbar::before{content:attr(data-n);position:absolute;bottom:9px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}

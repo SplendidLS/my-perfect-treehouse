@@ -55,7 +55,7 @@ function surfaces(x,z){const s=[];
  if(!under&&(Math.hypot(x-FC.x,z-FC.z)<39||(B('forest')&&inRect(FR,x,z,-1)&&!(z>-64.6&&z<-59.4&&Math.abs(x)>1.25))))s.push(0);return s;}
 function blocked(x,z,y){
  if(Math.hypot(x,z)<(y>U-1?2.05:y>1?2.2:2.5))return true;
- if(z<-28&&y<1)for(const t of FT)if((x-t.x)**2+(z-t.z)**2<(t.r+.33)**2)return true;
+ if(z<-28&&y<1&&treeHit(x,z,.33))return true;
  for(const b of blockers)if(Math.abs(b.y-y)<1.2&&x>b.x0-.33&&x<b.x1+.33&&z>b.z0-.33&&z<b.z1+.33)return true;return false;}
 function tryMove(p,nx,nz){const s=surfaces(nx,nz);let best=null;for(const y of s)if(Math.abs(y-p.y)<.6&&(best===null||Math.abs(y-p.y)<Math.abs(best-p.y)))best=y;
  if(best===null||blocked(nx,nz,best))return false;p.x=nx;p.z=nz;p.y=best;return true;}

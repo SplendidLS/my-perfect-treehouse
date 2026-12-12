@@ -94,7 +94,7 @@ function hint(){
   if(!S.shop.spear)return{t:'Ohne Speer kannst du nicht jagen. Kauf ihn im Shop unter „Du“. Vorsicht vor Wölfen und Wildschweinen!',p:null};
   if(countItem(P,'mush')>=3&&forest.dw)return{t:'Der Zwerg an der Mine tauscht 3 Pilze gegen Gold. Oder bring sie in den Vorrat der Küche.',p:forest.dw.pos};
   if(P.items.length>=cap())return{t:'Dein Rucksack ist voll. Bring Fleisch und Pilze in den Vorrat der Küche.',p:NODES.KP};
-  if(!(CHAL&&CHAL.kind==='deliver'))return{t:'Wilder Wald: Jage Wild für Wildgulasch, sammle Pilze, öffne Schatztruhen und such die Feen. An der Brücke wartet der Troll.',p:null};}
+  if(!(CHAL&&CHAL.kind==='deliver')){const fh=forestHint();if(fh)return fh;return{t:'Wilder Wald: Jage Wild für Wildgulasch, sammle Pilze, öffne Schatztruhen und such die Feen.',p:null};}}
  if(CHAL&&CHAL.kind==='deliver'){const c=CHAL;if(countItem(P,c.item))return{t:`${c.title}: Bring alles in die gelbe Zone.`,p:c.pos};
   if(c.item==='log')return{t:`${c.title}: Hol Holz am Holzstapel.`,p:spotById.wood.pos};if(c.item==='veg'){const b=beds.find(b=>b.built&&b.grow>=1);return{t:`${c.title}: Ernte reifes Gemüse im Garten.`,p:b?NODES[b.node]:spotById.garden.pos};}
   if(DISHES[c.item])return{t:`${c.title}: Hol ${DISHES[c.item].n} in der Küche.`,p:NODES.KT};

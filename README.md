@@ -1,6 +1,6 @@
 # My Perfect Treehouse
 
-Ein 3D-Browsergame im Stil von „My Perfect Hotel“: Auf einer Waldlichtung steht nur ein riesiger Baum. Daraus wird Schritt für Schritt ein Baumhaus-Resort mit Rezeption, Zimmern, Kronen-Etage, Königssuite, Restaurant (vom Burger-Imbiss bis zum Fünf-Sterne-Haus), Pool mit Rutsche, Streichelzoo, Gemüsegarten, Kiosk, Modegeschäft und dem Wilden Wald.
+Ein 3D-Browsergame im Stil von „My Perfect Hotel“: Auf einer Waldlichtung steht nur ein riesiger Baum. Daraus wird Schritt für Schritt ein Baumhaus-Resort mit Rezeption, Zimmern, Kronen-Etage, Königssuite, Restaurant (vom Burger-Imbiss bis zum Fünf-Sterne-Haus), Pool mit Rutsche, Streichelzoo, Gemüsegarten, Kiosk, Modegeschäft und dem Wilden Wald mit Trollen, Runentor und der Höhle des Ober-Trolls.
 
 Spielen: https://splendidls.github.io/my-perfect-treehouse/
 

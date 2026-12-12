@@ -14,8 +14,8 @@ const hd=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const fmt=n=>Math.floor(n+1e-6).toLocaleString('de-DE');
 
-const S={money:300,lv:1,built:{},paid:{},tier:{},shop:{},rating:4,stats:{checkins:0,meals:0,harvest:0,pets:0,swims:0,ch:0,earned:0,hunted:0,treasures:0},gb:{},pantry:0,meat:0,queenOK:false,names:{}};
-const SAVE_VERSION=3;
+const S={money:300,lv:1,built:{},paid:{},tier:{},shop:{},rating:4,stats:{checkins:0,meals:0,harvest:0,pets:0,swims:0,ch:0,earned:0,hunted:0,treasures:0},gb:{},pantry:0,meat:0,queenOK:false,names:{},adv:{}};
+const SAVE_VERSION=4;
 const B=id=>!!S.built[id];
 const timers=[];const later=(s,fn)=>timers.push({t:s,fn});
 let TIME=0;

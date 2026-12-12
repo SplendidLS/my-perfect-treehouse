@@ -20,14 +20,14 @@ function shopRows(){const rows=[];
    rows.push({id:'room:'+r.id,name:`${r.name} · ${['Einfach','Komfort','Luxus'][t-1]}`,d:t<3?`Upgrade auf ${['','Komfort: größeres Bett, Pflanze, Bild','Luxus: Himmelbett, Sessel, Schrank'][t]}. Pro Nacht jetzt ${roomPrice(r)} €, danach ${Math.round(r.base*[1,1.75,3][t]*amb()*rateMult())} €.`:`Höchste Stufe · ${roomPrice(r)} € pro Nacht`,cost:t<3?roomUpCost(r,t):0,done:t>=3});}
   if(!rows.length)rows.push({info:'Bau zuerst ein Zimmer. Danach kannst du es hier aufwerten.'});}
  else for(const it of SHOP){if(it.tab!==tab)continue;const av=it.ok();
-  if(it.levels){const l=S.shop[it.id]||0;rows.push({id:it.id,name:it.name+(l?` (Stufe ${l})`:''),d:av?it.d:'Noch nicht verfügbar',cost:l<it.levels.length?it.levels[l]:0,done:l>=it.levels.length,locked:!av});}
+  if(it.levels){const l=S.shop[it.id]||0;rows.push({id:it.id,name:it.name+(it.cons?` (${l}/${it.levels.length} dabei)`:l?` (Stufe ${l})`:''),d:av?it.d:'Noch nicht verfügbar',cost:l<it.levels.length?it.levels[l]:0,done:l>=it.levels.length,doneTxt:it.cons?'✓ Voll':null,locked:!av});}
   else rows.push({id:it.id,name:it.name,d:av?it.d:'Noch nicht verfügbar',cost:it.cost,done:!!S.shop[it.id],locked:!av,role:it.tab==='Personal'&&S.shop[it.id]?it.id:null});}
  if(tab==='Personal'){for(const r of ['kiosk','fashion'])if(B(r))rows.push({id:r,name:r==='kiosk'?'Kioskverkäufer':'Modeverkäuferin',d:'Gehört zum Geschäft.',done:true,role:r});}
  if(tab==='Du')rows.push({save:true});
  rows.sort((a,b)=>(a.done-b.done)||((a.locked?1:0)-(b.locked?1:0)));return rows;}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderShop(){if($('panel').hidden)return;const ae=document.activeElement;if(ae&&ae.classList&&ae.classList.contains('nm-in'))return;const rows=shopRows();
- const html=rows.map(r=>r.save?`<div class="it"><div class="tx"><b>Spielstand</b><small>Als Datei sichern oder aus einer Datei wiederherstellen.</small></div><button class="btn2" id="exp">Sichern</button><label class="btn2">Laden<input type="file" id="imp" accept=".json,application/json" hidden></label></div>`:r.role?`<div class="it"><div class="tx"><b>${r.name}</b><small>${r.d} Name ändern:</small></div><input class="nm-in" data-role="${r.role}" value="${esc(staffName(r.role))}" maxlength="16" aria-label="Name"></div>`:r.info?`<div class="it"><div class="tx"><small>${r.info}</small></div></div>`:`<div class="it"><div class="tx"><b>${r.name}</b><small>${r.d}</small></div>${r.done?'<span class="ok">✓ Gekauft</span>':`<button data-id="${r.id}" data-c="${r.cost}" ${r.locked||S.money<r.cost?'disabled':''}>${fmt(r.cost)} €</button>`}</div>`).join('');
+ const html=rows.map(r=>r.save?`<div class="it"><div class="tx"><b>Spielstand</b><small>Als Datei sichern oder aus einer Datei wiederherstellen.</small></div><button class="btn2" id="exp">Sichern</button><label class="btn2">Laden<input type="file" id="imp" accept=".json,application/json" hidden></label></div>`:r.role?`<div class="it"><div class="tx"><b>${r.name}</b><small>${r.d} Name ändern:</small></div><input class="nm-in" data-role="${r.role}" value="${esc(staffName(r.role))}" maxlength="16" aria-label="Name"></div>`:r.info?`<div class="it"><div class="tx"><small>${r.info}</small></div></div>`:`<div class="it"><div class="tx"><b>${r.name}</b><small>${r.d}</small></div>${r.done?`<span class="ok">${r.doneTxt||'✓ Gekauft'}</span>`:`<button data-id="${r.id}" data-c="${r.cost}" ${r.locked||S.money<r.cost?'disabled':''}>${fmt(r.cost)} €</button>`}</div>`).join('');
  if(html===shopHtml)return;shopHtml=html;$('items').innerHTML=html;
  $('items').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>buy(b.dataset.id,+b.dataset.c));
  $('items').querySelectorAll('input.nm-in').forEach(i=>{i.onchange=()=>{const v=i.value.trim().slice(0,16);if(v)S.names[i.dataset.role]=v;else delete S.names[i.dataset.role];save();shopHtml='';i.blur();renderShop();};i.onkeydown=e=>{if(e.key==='Enter')i.blur();};});
@@ -35,7 +35,7 @@ function renderShop(){if($('panel').hidden)return;const ae=document.activeElemen
 function buy(id,cost){if(S.money<cost)return false;
  if(id.startsWith('room:')){const r=RD[id.slice(5)];if(!B(r.id)||(S.tier[r.id]||1)>=3)return false;S.money-=cost;S.tier[r.id]=(S.tier[r.id]||1)+1;furnish(r);float(r.bed.clone().setY(r.y+2),'⭐ Upgrade!');}
  else{const it=SHOP.find(x=>x.id===id);if(!it||!it.ok())return false;if(it.levels){if((S.shop[id]||0)>=it.levels.length)return false;}else if(S.shop[id])return false;
-  S.money-=cost;if(it.levels)S.shop[id]=(S.shop[id]||0)+1;else{S.shop[id]=1;if(DECO[id])DECO[id]();if(it.tab==='Personal')hire(id);if(it.tab==='Küche'){kitchenExtras();restaurantDeco();}if(POOL_EXTRAS.includes(id))buildPoolExtra(id);if(id==='spear'||id==='spear2')equipSpear();}}
+  S.money-=cost;if(it.levels)S.shop[id]=(S.shop[id]||0)+1;else{S.shop[id]=1;if(DECO[id])DECO[id]();if(it.tab==='Personal')hire(id);if(it.tab==='Küche'){kitchenExtras();restaurantDeco();}if(POOL_EXTRAS.includes(id))buildPoolExtra(id);if(id==='spear'||id==='spear2'||id==='spear3')equipSpear();}}
  sfx('up');save();shopHtml='';renderShop();return true;}
 
 // ======================================================= Herausforderungen
@@ -75,14 +75,14 @@ function spawnSchool(){for(let i=0;i<6;i++)later(i*.6,()=>{const k=newGuest({sca
 
 // ======================================================= Speichern
 const KEY='treehouse3d_v2';
-function saveData(){return{v:SAVE_VERSION,at:Date.now(),m:S.money,lv:S.lv,b:Object.keys(S.built),p:S.paid,t:S.tier,s:S.shop,r:S.rating,st:S.stats,gb:S.gb,pa:S.pantry,me:S.meat,q:S.queenOK,n:S.names};}
-function migrate(d){if(!d||typeof d!=='object')return null;if(!d.v)d.v=2;if(d.v<3){d.n=d.n||{};d.v=3;}return d;}
+function saveData(){return{v:SAVE_VERSION,at:Date.now(),m:S.money,lv:S.lv,b:Object.keys(S.built),p:S.paid,t:S.tier,s:S.shop,r:S.rating,st:S.stats,gb:S.gb,pa:S.pantry,me:S.meat,q:S.queenOK,n:S.names,a:S.adv};}
+function migrate(d){if(!d||typeof d!=='object')return null;if(!d.v)d.v=2;if(d.v<3){d.n=d.n||{};d.v=3;}if(d.v<4){d.a=d.a||{};d.v=4;}return d;}
 function exportSave(){save();const blob=new Blob([JSON.stringify(saveData(),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treehouse-spielstand-'+new Date().toLocaleDateString('de-DE').replace(/\./g,'-')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 function importSave(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=migrate(JSON.parse(r.result));if(!d||!Array.isArray(d.b))throw 0;localStorage.setItem(KEY,JSON.stringify(d));location.reload();}catch(e){banner('Datei nicht lesbar','Das ist kein gültiger Spielstand.');}};r.readAsText(f);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(saveData()));}catch(e){}}
-function load(){let d=null;try{d=migrate(JSON.parse(localStorage.getItem(KEY)));}catch(e){}if(!d)return;S.names=d.n||{};
+function load(){let d=null;try{d=migrate(JSON.parse(localStorage.getItem(KEY)));}catch(e){}if(!d)return;S.names=d.n||{};S.adv=d.a||{};
  S.money=d.m;S.lv=d.lv||1;S.paid=d.p||{};S.tier=d.t||{};S.shop=d.s||{};S.rating=d.r||4;Object.assign(S.stats,d.st||{});S.gb=d.gb||{};S.pantry=d.pa||0;S.meat=d.me||0;S.queenOK=!!d.q;
  for(const s of SPOTS)if((d.b||[]).includes(s.id))complete(s,true);
  for(const k in DECO)if(S.shop[k])DECO[k]();for(const r of STAFF_IDS)if(S.shop[r])hire(r);kitchenExtras();restaurantDeco();for(const k of POOL_EXTRAS)if(S.shop[k]&&B('pool'))buildPoolExtra(k);if(S.shop.spear)equipSpear();
