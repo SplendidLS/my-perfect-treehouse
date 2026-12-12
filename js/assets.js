@@ -1,9 +1,9 @@
 // My Perfect Treehouse · assets.js
-// Echte Grafik von Poly Haven (CC0): Texturen, Himmelslicht und 3D-Modelle.
+// Echte Grafik von Poly Haven (CC0): Texturen, Himmelslicht und 3D-Modelle. Figuren und Tiere: chars.js (Quaternius).
 // Das Spiel startet sofort mit der eingebauten Grafik. Die Assets laden im Hintergrund
 // und werden eingetauscht, sobald sie da sind. Fehlt ein Asset (offline, file://),
 // bleibt einfach die eingebaute Grafik stehen.
-const ASSET_V=3;
+const ASSET_V=4;
 const AS={idx:null,tex:{},models:{},size:{},vars:{},wait:{},texWait:{},total:0,done:0,failed:0};
 const assetUrl=p=>'assets/'+p+'?v='+ASSET_V;
 const MAX_ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy());
@@ -84,7 +84,7 @@ function step(){AS.done++;assetTick();}
 function loadAssets(){
  if(location.protocol==='file:'||!T.GLTFLoader){assetBar.remove();return;}
  fetch(assetUrl('index.json')).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(idx=>{
-  AS.idx=idx;const tk=Object.keys(idx.tex),mk=Object.keys(idx.models),hk=Object.keys(idx.hdri);
+  AS.idx=idx;chIndexReady();const tk=Object.keys(idx.tex),mk=Object.keys(idx.models),hk=Object.keys(idx.hdri);
   AS.total=tk.length+mk.length+hk.length;assetTick();
   // Himmelslicht zuerst: verändert die Beleuchtung der ganzen Szene
   for(const k of hk)new T.RGBELoader().setDataType(T.UnsignedByteType).load(assetUrl(idx.hdri[k]),tex=>{

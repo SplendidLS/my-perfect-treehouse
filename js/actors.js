@@ -6,17 +6,21 @@ function person(shirt,skin,hair,x){x=x||{};
  const leg=px=>{const p=new T.Group();p.position.set(px,.62,0);b.add(p);mesh(bx(.17,.56,.19),MC(x.pants||0x34364f),0,-.28,0,p);mesh(bx(.19,.1,.28),MC(0x3a2a1e),0,-.58,.04,p);return p;};
  const arm=px=>{const p=new T.Group();p.position.set(px,1.18,0);b.add(p);mesh(bx(.13,.46,.15),MC(shirt),0,-.21,0,p);mesh(G.sph(.07,8,6),MC(skin),0,-.47,0,p);return p;};
  const lL=leg(-.1),lR=leg(.1),aL=arm(-.3),aR=arm(.3);
+ const hand=new T.Group();aR.add(hand);const hat=new T.Group();b.add(hat);// Halter für Werkzeug und Krone, wandern später an das Modell
  mesh(cyl(.21,.25,.62,12),MC(shirt),0,.95,0,b);mesh(cyl(.07,.08,.1,8),MC(skin),0,1.3,0,b);
  mesh(G.sph(.2,16,12),MC(skin),0,1.47,0,b);
  for(const ex of [-.07,.07])mesh(G.sph(.025,6,4),MC(0x222222),ex,1.5,.18,b);
  const hr=mesh(G.sph(.215,14,8,0,Math.PI*2,0,Math.PI/2),MC(hair),0,1.5,-.02,b);hr.rotation.x=-.3;
  if(x.hat){mesh(cyl(.3,.3,.04,16),MC(x.hat),0,1.62,0,b);mesh(cyl(.17,.2,.18,14),MC(x.hat),0,1.72,0,b);}
  if(x.chef){mesh(cyl(.17,.15,.32,12),mat.white,0,1.78,0,b);mesh(G.sph(.2,10,6),mat.white,0,1.95,0,b);}
- if(x.crown){mesh(cyl(.17,.17,.12,12,1),mat.gold,0,1.72,0,b);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(G.cone(.04,.12,4),mat.gold,Math.cos(a)*.15,1.83,Math.sin(a)*.15,b);}mesh(bx(.5,.7,.08),MC(0x7a1f6a),0,.95,-.24,b);}
+ if(x.crown){mesh(cyl(.17,.17,.12,12,1),mat.gold,0,1.72,0,hat);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(G.cone(.04,.12,4),mat.gold,Math.cos(a)*.15,1.83,Math.sin(a)*.15,hat);}mesh(bx(.5,.7,.08),MC(0x7a1f6a),0,.95,-.24,b);}
  if(x.apron)mesh(bx(.34,.42,.03),MC(0xffffff),0,.9,.24,b);
  if(x.cap)mesh(G.sph(.22,12,6,0,Math.PI*2,0,Math.PI/2),MC(x.cap),0,1.55,0,b);
- g.userData={b,lL,lR,aL,aR,ph:0};if(x.scale)g.scale.setScalar(x.scale);scene.add(g);return g;}
-function animPerson(a,dt){if(a.pose)return;const u=a.mesh.userData,c=a.items&&a.items.length;
+ g.userData={b,lL,lR,aL,aR,hand,hat,ph:0};if(x.scale)g.scale.setScalar(x.scale);scene.add(g);
+ if(x.model)rigAttach(g,x.model,Object.assign({Skin:skin},x.keepHair?{}:{Hair:hair},x.shirt?{[x.shirt]:shirt}:{},x.tint||{}),x);
+ return g;}
+function animPerson(a,dt){const u=a.mesh.userData;if(u.rig){rigHuman(u,dt,{moving:a.moving,speed:a.speed*(a===P&&P.boostT>0?1.5:1),carry:a.items&&a.items.length,pose:a.pose});return;}
+ if(a.pose)return;const c=a.items&&a.items.length;
  if(a.moving){u.ph+=dt*a.speed*3.2;const s=Math.sin(u.ph)*.6;u.lL.rotation.x=s;u.lR.rotation.x=-s;u.aL.rotation.x=c?-1.2:-s;u.aR.rotation.x=c?-1.2:s;u.b.position.y=Math.abs(Math.cos(u.ph))*.05;}
  else{u.lL.rotation.x*=.8;u.lR.rotation.x*=.8;u.aL.rotation.x=c?-1.2:u.aL.rotation.x*.8;u.aR.rotation.x=c?-1.2:u.aR.rotation.x*.8;u.b.position.y=0;}}
 function setPose(a,pose){const u=a.mesh.userData;a.pose=pose;u.b.rotation.set(0,0,0);u.b.position.set(0,0,0);u.lL.rotation.x=u.lR.rotation.x=0;u.aL.rotation.x=u.aR.rotation.x=0;
@@ -66,6 +70,6 @@ function itemMesh(t){const g=new T.Group();const add=(geo,m,y)=>{const o=new T.M
  else if(t==='kaviar'){add(plateGeo,mat.gold,0);add(cyl(.08,.08,.06,12),MC(0xe8d6a8),.04);const k=add(G.sph(.06,10,6),MC(0x141414),.09);k.scale.y=.4;add(cyl(.02,.02,.001,6),mat.gold,.12);}
  else if(t==='pizza'){add(plateGeo,mat.white,0);add(cyl(.19,.19,.03,16),MC(0xe9c46a),.03);add(cyl(.16,.16,.01,16),MC(0xc8412f),.05);for(let i=0;i<4;i++){const s=add(G.sph(.025,6,4),MC(0x3d7a2e),.06);s.position.set(Math.cos(i*1.6)*.08,0.06,Math.sin(i*1.6)*.08);}}
  return g;}
-function drawItems(a){if(!a.carryG){a.carryG=new T.Group();a.mesh.add(a.carryG);}const g=a.carryG;while(g.children.length)g.remove(g.children[0]);let y=1.05;for(const t of a.items){const m=itemMesh(t);m.position.set(0,y,.45);g.add(m);y+=t==='log'?.22:.18;}}
+function drawItems(a){if(!a.carryG){a.carryG=new T.Group();a.mesh.add(a.carryG);}const g=a.carryG;while(g.children.length)g.remove(g.children[0]);let y=a.mesh.userData.rig?.78:1.05;for(const t of a.items){const m=itemMesh(t);m.position.set(0,y,.45);g.add(m);y+=t==='log'?.22:.18;}}
 const countItem=(a,t)=>a.items.filter(x=>x===t).length;
 function takeItem(a,t){const i=a.items.indexOf(t);if(i<0)return false;a.items.splice(i,1);drawItems(a);return true;}

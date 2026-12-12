@@ -1,6 +1,6 @@
 // My Perfect Treehouse · people.js
 // ======================================================= Spieler & Personal
-const P=agent(person(0xff8a3d,0xffdbac,0x5a3a20,{hat:0x2e7d32}),V(0,0,15.5),4.4);
+const P=agent(person(0xff8a3d,0xffdbac,0x5a3a20,{hat:0x2e7d32,model:'player',keepHair:1}),V(0,0,15.5),4.4);
 const SAY={
  recep:['Willkommen im Baumhaus! Bitte die Eichhörnchen nicht füttern.','Alle unsere Zimmer haben Aussicht. Auf Blätter.','Ich hab heute schon drei Spechte eingecheckt.','Das WLAN heißt Baumkrone, das Passwort ist Blätterrauschen.','Frühstück gibt es, bis die Vögel aufhören zu singen.'],
  clean:['Wer legt bitte Tannenzapfen ins Bett?!','Staubsaugen auf vier Metern Höhe. Mein Fitnessprogramm.','Im Kleiderschrank wohnt jetzt ein Eichhörnchen.','Blitzblank! Fast so sauber wie Morgentau.','Ich finde ständig Socken. Nie Paare.','Schon wieder Moos in der Badewanne. Das ist ein Baumhaus, Leute!'],
@@ -8,18 +8,18 @@ const SAY={
  wclady:['Sitzen ist gratis, Trinkgeld nicht.','Das stille Örtchen mit Waldblick!','Wer hat das Klopapier zur Girlande verarbeitet?','Hier wird nicht nur gespült, hier wird gestrahlt!'],
  gardener:['Die Karotten wachsen heute besonders motiviert.','Permakultur heißt: Die Natur arbeitet, ich mach Pause.','Ein Regenwurm hat mich gegrüßt.','Die Zucchini plant die Weltherrschaft.'],
  lifeguard:['Bitte nicht vom Baum in den Pool springen!','Ein Blatt im Wasser! Großeinsatz!','Ich hab heute drei Enten gerettet. Sie wollten nicht.'],
- keeper:['Die Ziege hat meine Mütze gefressen. Schon wieder.','Bitte die Hasen nicht zählen, die vermehren sich dabei.','Das Schwein heißt Herr Müller. Fragt nicht.'],
+ keeper:['Das Alpaka hat meine Mütze gefressen. Schon wieder.','Wenn ein Alpaka spuckt, war es nicht persönlich gemeint. Meistens.','Der Esel heißt Herr Müller. Fragt nicht.','Das Pony glaubt, es sei ein Rennpferd.'],
  kiosk:['Eis! Honigeis! Tannenzapfeneis! Okay, das ist ausverkauft.','Heute im Angebot: Brause mit Waldgeschmack.'],
- fashion:['Der Trend dieses Jahr: Moosgrün.','Diese Mütze stand sogar der Ziege.','Flanellhemden, perfekt für Baumhaus-Influencer.'],
+ fashion:['Der Trend dieses Jahr: Moosgrün.','Diese Mütze stand sogar dem Alpaka.','Flanellhemden, perfekt für Baumhaus-Influencer.'],
  hunter:['Im Wald ist heute was los. Ich hab Spuren gesehen!','Der Troll an der Brücke schuldet mir noch Geld.','Wildgulasch? Kommt sofort. Also, bald.','Pass auf die Wölfe auf, die mögen keine Touristen.'],
  dwarf:['Pilze! Ich brauche Pilze für meinen Eintopf!','Gold gegen Pilze, ehrlicher Zwergenhandel.','Hast du meinen Bruder gesehen? Er ist auch klein.'],
  troll:['ROOAARR!','Meine Brücke!','Zoll oder Keule!','Grrr, Brückenzoll!'],
  guest:['Was für ein Baum!','Ich will hier nie wieder weg.','Fünf Sterne für die Eichhörnchen!','Das beste Hotel im ganzen Wald!','Die Luft hier ist herrlich.']};
 const GRIPES=['Ein Specht klopft seit sechs Uhr an mein Fenster!','Mein Kissen ist voller Tannennadeln!','Ein Eichhörnchen hat meine Brille geklaut!','Die Eule nebenan schnarcht!','In meinem Schuh wohnt jetzt ein Frosch!','Mein Zimmer schwankt im Wind!','Der Aufzug quietscht wie ein Wildschwein!'];
 const staff=[];
-const STAFF={recep:{c:0x2a9d8f,x:{hat:0x1d6f65},home:'BD',say:'recep'},clean1:{c:0x9b5de5,x:{apron:1},home:'BW',say:'clean'},clean2:{c:0xb47be8,x:{apron:1},home:'BE',say:'clean'},clean3:{c:0x7a4fc0,x:{apron:1},home:'NW',say:'clean'},clean4:{c:0xc28bf0,x:{apron:1},home:'NE',say:'clean'},
- wclady:{c:0x5aa0c8,x:{apron:1},home:'TLF',say:'wclady'},waiter:{c:0x222222,x:{apron:1},home:'KT',say:'waiter'},waiter2:{c:0x3a3a3a,x:{apron:1},home:'KT',say:'waiter'},
- gardener:{c:0x6a994e,x:{hat:0x8a6a3a},home:'GH',say:'gardener'},lifeguard:{c:0xe63946,x:{cap:0xffd23f},home:'POE',say:'lifeguard'},keeper:{c:0x7a5a2a,x:{hat:0x3d5a2a},home:'ZT',say:'keeper'},hunter:{c:0x4f6a2e,x:{hat:0x6b4a2c},home:'GATE',say:'hunter'}};
+const STAFF={recep:{c:0x2a9d8f,x:{model:'suitF',hat:0x1d6f65},home:'BD',say:'recep'},clean1:{c:0x9b5de5,x:{model:'casual2F',shirt:'Shirt',apron:1},home:'BW',say:'clean'},clean2:{c:0xb47be8,x:{model:'casual2F',shirt:'Shirt',apron:1},home:'BE',say:'clean'},clean3:{c:0x7a4fc0,x:{model:'casualF',shirt:'Shirt',apron:1},home:'NW',say:'clean'},clean4:{c:0xc28bf0,x:{model:'casualF',shirt:'Shirt',apron:1},home:'NE',say:'clean'},
+ wclady:{c:0x5aa0c8,x:{model:'doctorF',keepHair:1,apron:1},home:'TLF',say:'wclady'},waiter:{c:0x222222,x:{model:'chefM',apron:1},home:'KT',say:'waiter'},waiter2:{c:0x3a3a3a,x:{model:'chefF',apron:1},home:'KT',say:'waiter'},
+ gardener:{c:0x6a994e,x:{model:'casual3M',shirt:'Shirt',hat:0x8a6a3a},home:'GH',say:'gardener'},lifeguard:{c:0xe63946,x:{model:'bald',shirt:'Shirt',cap:0xffd23f},home:'POE',say:'lifeguard'},keeper:{c:0x7a5a2a,x:{model:'cowgirl',hat:0x3d5a2a},home:'ZT',say:'keeper'},hunter:{c:0x4f6a2e,x:{model:'viking',keepHair:1,hat:0x6b4a2c},home:'GATE',say:'hunter'}};
 function hire(role){const d=STAFF[role];const a=agent(person(d.c,pick(SKIN),pick(HAIR),d.x),NODES[d.home],2.7);a.role=role;a.nameEl=mkEl('','nm');a.home=d.home;a.node=d.home;a.task=null;a.busy=0;staff.push(a);}
 function staffTask(a){const r=a.role;
  if(r.startsWith('clean')){const rm=ROOMS.find(x=>B(x.id)&&x.state==='dirty'&&!x.hk);if(rm){rm.hk=a;return{to:rm.id+'i',dur:2.4,done:()=>{if(rm.state==='dirty'){setDirty(rm,false);float(rm.bed.clone().setY(rm.y+1.5),'✨');}rm.hk=null;}};}
@@ -46,7 +46,10 @@ function cleanPool(){if(pool.dirty){pool.dirty=false;pool.uses=0;pool.cp=0;pool.
 // ======================================================= Gäste
 const guests=[],queue=[];
 const qpos=i=>{const z=3.95+.8*i;return V(0,z<=RZ0?H:rampY(z),z);};
-function newGuest(x){const a=agent(person(pick(SHIRT),pick(SKIN),pick(HAIR),x),NODES.S,2.2);a.node='S';guests.push(a);return a;}
+const GUEST_MODELS=['casualM','casualF','casual2M','casual2F','casual3M','casual3F','oldM','oldF'];
+function newGuest(x){x=Object.assign({},x);if(!x.model){x.model=x.chef?'chefHat':x.crown?'oldF':x.hat===0x111111?'suitM':pick(GUEST_MODELS);if(/^casual/.test(x.model))x.shirt='Shirt';if(/^old/.test(x.model))x.keepHair=1;}
+ if(x.crown){x.tint={Shirt:0x7a1f6a,Pants:0x5a1650,Hat:0x7a1f6a};x.hatY=.05;}
+ const a=agent(person(pick(SHIRT),pick(SKIN),pick(HAIR),x),NODES.S,2.2);a.node='S';guests.push(a);return a;}
 function removeGuest(g){bubble(g,null);if(g.say){g.say.e.remove();g.say=null;}scene.remove(g.mesh);g.dead=true;if(g.car)carLeave(g.car);}
 function complaint(g,text){S.rating=Math.max(1,S.rating-.12);if(g){say(g,text,true,4.5);float(g.pos.clone().setY(g.pos.y+2.6),'😠 −★','#ff8a7a');}sfx('complain');}
 function praise(v){S.rating=Math.min(5,S.rating+(v||.02));}
@@ -61,7 +64,7 @@ const VISIT={
  eat:(g,from)=>{if(!goEat(g,from))nextVisit(g,from);},
  wc:(g,from)=>go(g,route(from,'TLI'),()=>{if(wc.dirty)complaint(g,'Iiih, die Toilette ist ja eklig!');else{wc.uses++;wcPile.v+=3;float(wcPile.pos,'+3 €');if(wc.uses>=3){wc.dirty=true;wc.dg.visible=true;}}later(1.5,()=>nextVisit(g,'TLI'));}),
  pool:(g,from)=>go(g,route(from,'POE'),()=>{const w=V(rnd(-21.7,-15.3),-.35,rnd(6.3,11.7));const slide=S.shop.slide&&Math.random()<.45;const pts=slide?[V(-24,0,15.6),...SLIDE_PATH.map(p=>V(p[0],p[1]+.3,p[2])),w]:[w];if(slide)g.speed=3;go(g,pts,()=>{g.speed=2.2;g.swim=true;sfx('splash');later(rnd(6,10),()=>{g.swim=false;if(pool.dirty)complaint(g,'Da schwimmen ja Blätter im Pool!');else{const f=poolFee();poolPile.v+=f;float(poolPile.pos,'+'+f+' €');S.stats.swims++;}pool.uses++;if(pool.uses>=5&&!pool.dirty){pool.dirty=true;pool.leaves.visible=true;}go(g,[NODES.POE.clone()],()=>nextVisit(g,'POE'));});});}),
- zoo:(g,from)=>{const n=pick(['ZV1','ZV2','ZV3']);go(g,route(from,n),()=>{g.zoo=true;g.yaw=Math.PI;g.mesh.rotation.y=Math.PI;setPose(g,'pet');bubble(g,'🐐');later(4,()=>{g.zoo=false;setPose(g,null);bubble(g,null);if(zoo.feed<.15)complaint(g,'Die armen Tiere haben Hunger!');else{zooPile.v+=6;float(zooPile.pos,'+6 €');S.stats.pets++;zoo.feed=Math.max(0,zoo.feed-.06);if(Math.random()<.3)say(g,'So flauschig!');}nextVisit(g,n);});});},
+ zoo:(g,from)=>{const n=pick(['ZV1','ZV2','ZV3']);go(g,route(from,n),()=>{g.zoo=true;g.yaw=Math.PI;g.mesh.rotation.y=Math.PI;setPose(g,'pet');bubble(g,pick(['🦙','🫏','🐴']));later(4,()=>{g.zoo=false;setPose(g,null);bubble(g,null);if(zoo.feed<.15)complaint(g,'Die armen Tiere haben Hunger!');else{zooPile.v+=6;float(zooPile.pos,'+6 €');S.stats.pets++;zoo.feed=Math.max(0,zoo.feed-.06);if(Math.random()<.3)say(g,'So flauschig!');}nextVisit(g,n);});});},
  kiosk:(g,from)=>go(g,route(from,'KO'),()=>later(1.2,()=>{const v=4+Math.floor(rnd(0,5));kioskPile.v+=v;float(kioskPile.pos,'+'+v+' €');nextVisit(g,'KO');})),
  fashion:(g,from)=>go(g,route(from,'FO'),()=>later(2,()=>{const v=20+Math.floor(rnd(0,21));fashionPile.v+=v;float(fashionPile.pos,'+'+v+' €');if(Math.random()<.3)say(g,'Moosgrün steht mir!');nextVisit(g,'FO');}))};
 function planVisits(g,eat){const p=[];if(eat&&Math.random()<.55&&freeTable())p.push('eat');

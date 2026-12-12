@@ -14,6 +14,7 @@ Steuerung: WASD oder Pfeiltasten, auf dem Handy mit dem Finger ziehen. Der Shop 
 | css/style.css | Gestaltung der Oberfläche |
 | js/core.js | Renderer, Licht, Texturen, Materialien, Sound |
 | js/assets.js | Lädt die echte Grafik (Poly Haven) im Hintergrund nach und tauscht sie ein |
+| js/chars.js | Animierte Figuren und Tiere (Quaternius): lädt sie bei Bedarf, färbt sie ein und spielt Gehen, Laufen, Tragen, Sitzen, Liegen und Angriffe ab |
 | js/world.js | Landschaft, Wilder Wald, Bildschirm-Beschriftungen |
 | js/data.js | Räume, Bauplätze, Wegenetz, Kollision |
 | js/actors.js | Figuren, Gerichte, tragbare Gegenstände |
@@ -26,5 +27,7 @@ Steuerung: WASD oder Pfeiltasten, auf dem Handy mit dem Finger ziehen. Der Shop 
 ## Echte Grafik
 
 Texturen, Himmelslicht und 3D-Modelle stammen von Poly Haven (CC0, Nachweis in `assets/QUELLEN.md`). Sie liegen verkleinert in `assets/` und werden nach dem Start geladen; bis dahin und ohne Netz läuft die eingebaute Grafik. Neu erzeugen: `cd tools/assets && npm install && node build.mjs && node trees.mjs` (Auswahl in `tools/assets/manifest.mjs`). Die Bäume entstehen aus Fotoscans: Stamm vereinfacht, Krone aus fotografierten Blattbüscheln.
+
+Figuren und Tiere stammen von Quaternius (CC0). Die Pakete „Ultimate Animated Character Pack“ und „Ultimate Animated Animals“ lassen sich nicht automatisch laden: von quaternius.com herunterladen, entpacken und `node chars.mjs <Ordner>` aufrufen.
 
 Keine Build-Schritte für das Spiel selbst. three.js r128 wird von cdnjs geladen. Der Spielstand liegt versioniert im `localStorage` (Schlüssel `treehouse3d_v2`, Feld `v`) und lässt sich im Shop als Datei sichern und laden.

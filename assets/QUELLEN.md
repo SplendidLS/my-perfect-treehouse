@@ -44,3 +44,8 @@ Alle Texturen, Himmel und 3D-Modelle stammen von [Poly Haven](https://polyhaven.
 | tree_b | [Island Tree 01](https://polyhaven.com/a/island_tree_01) | Rob Tuytel, Rico Cilliers |
 | fir | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | Rob Tuytel, Rico Cilliers |
 | fir2 | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | Rob Tuytel, Rico Cilliers |
+
+
+## Figuren und Tiere
+
+Alle Figuren und Tiere in `chars/` stammen von [Quaternius](https://quaternius.com) und stehen unter der Lizenz [CC0](https://creativecommons.org/publicdomain/zero/1.0/): Ultimate Animated Character Pack (November 2019) und Ultimate Animated Animals (Juli 2021). Aufbereitet mit `tools/assets/chars.mjs`.

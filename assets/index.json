@@ -140,5 +140,114 @@
   "chand": {
    "f": "models/chand.glb"
   }
+ },
+ "chars": {
+  "hanim": {
+   "f": "chars/hanim.glb"
+  },
+  "player": {
+   "f": "chars/player.glb",
+   "h": 3.517
+  },
+  "cowgirl": {
+   "f": "chars/cowgirl.glb",
+   "h": 3.533
+  },
+  "suitF": {
+   "f": "chars/suitF.glb",
+   "h": 3.204
+  },
+  "suitM": {
+   "f": "chars/suitM.glb",
+   "h": 3.325
+  },
+  "casualM": {
+   "f": "chars/casualM.glb",
+   "h": 3.325
+  },
+  "casualF": {
+   "f": "chars/casualF.glb",
+   "h": 3.204
+  },
+  "casual2M": {
+   "f": "chars/casual2M.glb",
+   "h": 3.205
+  },
+  "casual2F": {
+   "f": "chars/casual2F.glb",
+   "h": 3.204
+  },
+  "casual3M": {
+   "f": "chars/casual3M.glb",
+   "h": 3.205
+  },
+  "casual3F": {
+   "f": "chars/casual3F.glb",
+   "h": 3.204
+  },
+  "bald": {
+   "f": "chars/bald.glb",
+   "h": 3.147
+  },
+  "doctorF": {
+   "f": "chars/doctorF.glb",
+   "h": 3.204
+  },
+  "chefM": {
+   "f": "chars/chefM.glb",
+   "h": 3.205
+  },
+  "chefF": {
+   "f": "chars/chefF.glb",
+   "h": 3.204
+  },
+  "chefHat": {
+   "f": "chars/chefHat.glb",
+   "h": 3.845
+  },
+  "oldM": {
+   "f": "chars/oldM.glb",
+   "h": 3.772
+  },
+  "oldF": {
+   "f": "chars/oldF.glb",
+   "h": 3.772
+  },
+  "viking": {
+   "f": "chars/viking.glb",
+   "h": 3.635
+  },
+  "goblin": {
+   "f": "chars/goblin.glb",
+   "h": 3.147
+  },
+  "wizard": {
+   "f": "chars/wizard.glb",
+   "h": 4.096
+  },
+  "alpaca": {
+   "f": "chars/alpaca.glb",
+   "h": 5.398
+  },
+  "donkey": {
+   "f": "chars/donkey.glb",
+   "h": 3.954
+  },
+  "pony": {
+   "f": "chars/pony.glb",
+   "h": 4.824
+  },
+  "deer": {
+   "f": "chars/deer.glb",
+   "h": 4.274
+  },
+  "stag": {
+   "f": "chars/stag.glb",
+   "h": 4.222
+  },
+  "wolf": {
+   "f": "chars/wolf.glb",
+   "h": 2.681
+  }
  }
 }

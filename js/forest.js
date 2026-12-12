@@ -14,8 +14,8 @@ const TROLLS={
  boss:{name:'Ober-Troll',hp:80,dmg:30,sp:2.3,wind:.85,cd:1.6,scale:3.6,skin:0x5f7f3c,shirt:0x3a2414,aggro:13,armor:.5,reward:20000}};
 const reachOf=e=>.9+e.def.scale*.6;
 const ringGeo=new T.RingGeometry(.85,1,40);
-function trollMesh(def,type){const m=person(def.shirt,def.skin,type==='stein'?0x555550:0x2a2a1a,{scale:def.scale});const u=m.userData;
- const club=mesh(cyl(.07,.14,.95,8),type==='stein'?MC(0x777772):mat.stem,0,-.55,.12,u.aR);club.rotation.x=Math.PI/2.4;
+function trollMesh(def,type){const m=person(def.shirt,def.skin,type==='stein'?0x555550:0x2a2a1a,{scale:def.scale,model:'goblin',tint:{Pants:def.shirt,Face:null}});const u=m.userData;
+ const club=mesh(cyl(.07,.14,.95,8),type==='stein'?MC(0x777772):mat.stem,0,-.55,.12,u.hand);club.rotation.x=Math.PI/2.4;
  if(type==='stein')for(let i=0;i<5;i++)mesh(G.ico(.12,0),MC(0x9a9a94),(i-2)*.09,1.05+(i%2)*.12,-.2,u.b);
  if(type==='sumpf')for(let i=0;i<6;i++)mesh(G.sph(.07,6,4),MC(0x3d5a2a),(i-2.5)*.08,.85+(i%3)*.1,.22,u.b);
  if(type==='boss'){for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(G.cone(.05,.16,4),mat.gold,Math.cos(a)*.16,1.72,Math.sin(a)*.16,u.b);}mesh(cyl(.18,.18,.08,12),mat.gold,0,1.66,0,u.b);
@@ -72,7 +72,7 @@ function openGate(silent){if(!gateBlock)return;const i=blockers.indexOf(gateBloc
 function buildGate(){const g=sceneGroup();for(const x of [-3,3])mesh(cyl(.25,.3,4.2,10),mat.stem,x,2.1,-29.5,g);mesh(bx(7,.45,.45),mat.stem,0,4.2,-29.5,g);
  mesh(new T.PlaneGeometry(3.2,.6),new T.MeshStandardMaterial({map:signTex('WILDER WALD',30)}),0,3.6,-29.2,g).castShadow=false;
  for(const s of [-1,1])for(let i=0;i<5;i++){mesh(cyl(.08,.09,1.2,6),mat.wood,s*(4+i*1.6),.6,-29.5,g);mesh(bx(1.6,.08,.08),mat.light,s*(4.8+i*1.6),.9,-29.5,g);}
- const d=person(0x8a2a2a,0xf1c27d,0xb5b5b5,{scale:.62});mesh(G.cone(.17,.45,8),MC(0xc0392b),0,1.9,0,d.userData.b);mesh(G.sph(.16,10,8),mat.white,0,1.32,.14,d.userData.b);
+ const d=person(0x8a2a2a,0xf1c27d,0xb5b5b5,{scale:.62,model:'wizard',keepHair:1,tint:{Hat:0xc0392b,Clothes:0x8a2a2a}});mesh(G.cone(.17,.45,8),MC(0xc0392b),0,1.9,0,d.userData.b);mesh(G.sph(.16,10,8),mat.white,0,1.32,.14,d.userData.b);
  d.position.set(23.8,0,-45.3);forest.dw={mesh:d,pos:V(23.8,0,-45.3),say:null,t:6};forest.dwEl=mkEl('🍄×3 → 💰','bub');
  forest.troll=spawnTroll('bridge',V(2.4,0,-57.3));
  if(S.adv.trail&&trailMesh)trailMesh.visible=true;if(S.adv.gate)openGate(true);pop(g);}
@@ -94,7 +94,8 @@ const inCave=(x,z)=>Math.hypot(x-FPL.cave.x,z-FPL.cave.z)<FPL.caveR+2;
 const groundBlock=(x,z)=>{for(const b of blockers)if(b.y===0&&x>b.x0-.35&&x<b.x1+.35&&z>b.z0-.35&&z<b.z1+.35)return true;return false;};
 const fOK=(x,z)=>inRect(FR,x,z,-2)&&z<-31&&!(z>-65.2&&z<-58.8)&&!treeHit(x,z,.35)&&!groundBlock(x,z);
 function fpos(zmin,zmax,xmin,xmax){for(let i=0;i<80;i++){const x=rnd(xmin==null?FR[0]+3:xmin,xmax==null?FR[1]-3:xmax),z=rnd(zmin,zmax);if(fOK(x,z)&&!inCave(x,z)&&hd(V(x,0,z),P.pos)>16)return V(x,0,z);}return null;}
-function spawnEnt(k,zmin,zmax){const p=fpos(zmin,zmax);if(!p)return;const m=k==='fairy'?fairyMesh():beastMesh(k);const e={k,mesh:m,pos:p,home:p.clone(),hp:ENT[k].hp,tgt:null,t:0,cd:1,state:'wander',flash:0,ph:Math.random()*6,say:null};m.position.copy(p);forest.ents.push(e);}
+function spawnEnt(k,zmin,zmax){const p=fpos(zmin,zmax);if(!p)return;const m=k==='fairy'?fairyMesh():beastMesh(k);
+ if(k==='deer'||k==='wolf'){const fb=new T.Group();while(m.children.length)fb.add(m.children[0]);m.add(fb);const st=k==='deer'&&Math.random()<.35;animalAttach(m,k==='wolf'?'wolf':st?'stag':'deer',k==='wolf'?1.05:st?1.85:1.6,fb);}const e={k,mesh:m,pos:p,home:p.clone(),hp:ENT[k].hp,tgt:null,t:0,cd:1,state:'wander',flash:0,ph:Math.random()*6,say:null};m.position.copy(p);forest.ents.push(e);}
 function spawnPick(k,pos,val){const m=k==='chest'?chestMesh():itemMesh(k);m.position.set(pos.x,k==='chest'?0:.05,pos.z);if(k==='chest')m.rotation.y=Math.random()*6;if(k!=='chest')scene.add(m);forest.picks.push({k,mesh:m,pos:V(pos.x,0,pos.z),val:val||0});}
 
 // ---------- Spieler: Schaden, Ohnmacht, Ausrüstung
@@ -103,7 +104,7 @@ function faint(){const loss=Math.floor(S.money*.1);S.money-=loss;P.items=[];draw
  let extra='';if(forest.boss&&!forest.boss.dead&&forest.boss.hp<forest.boss.def.hp){forest.boss.hp=forest.boss.def.hp;extra=' Der Ober-Troll hat sich erholt.';}
  for(const e of forest.ents)if(e.k==='troll'&&!e.dead){e.state='idle';e.pos.copy(e.home);}
  banner('Du hast den Kampf verloren!','Ein Förster hat dich ins Hotel gebracht. Verlust: '+fmt(loss)+' € und alles, was du getragen hast.'+extra);sfx('fail');}
-function equipSpear(){const u=P.mesh.userData;if(P.spear)u.aR.remove(P.spear);P.spear=mesh(cyl(.025,.025,1.8,6),mat.stem,0,-.45,.35,u.aR);P.spear.rotation.x=Math.PI/2;mesh(G.cone(.06,.25,6),S.shop.spear3?mat.gold:S.shop.spear2?MC(0xe8eef4):mat.metal,0,1,0,P.spear);}
+function equipSpear(){const u=P.mesh.userData;if(P.spear&&P.spear.parent)P.spear.parent.remove(P.spear);P.spear=mesh(cyl(.025,.025,1.8,6),mat.stem,0,-.45,.35,u.hand);P.spear.rotation.x=Math.PI/2;mesh(G.cone(.06,.25,6),S.shop.spear3?mat.gold:S.shop.spear2?MC(0xe8eef4):mat.metal,0,1,0,P.spear);}
 function entSay(e,t,bad,dur){if(e.say)e.say.e.remove();e.say={e:mkEl('','say'+(bad?' bad':'')),t:dur||2.5};e.say.e.textContent=t;}
 function killEnt(e){if(e.k==='troll'){despawnTroll(e);return;}scene.remove(e.mesh);e.dead=true;if(e.say){e.say.e.remove();e.say=null;}}
 
@@ -123,8 +124,8 @@ function updTroll(e,dt,inF){const def=e.def,d=hd(e.pos,P.pos),reach=reachOf(e)*(
  const homeD=hd(e.pos,e.home),pHome=hd(P.pos,e.home);
  const engage=!peace&&inF&&P.pos.y<.5&&pHome<e.leash&&(d<def.aggro||e.state!=='idle')&&(e.type!=='boss'||inCave(P.pos.x,P.pos.z));
  if(e.state==='wind'||e.state==='slam'){e.t-=dt;const k=1-Math.max(0,e.t)/e.tw;e.ring.visible=true;e.ring.position.set(e.pos.x,.05,e.pos.z);const rr=e.state==='slam'?5:reach;e.ring.scale.setScalar(rr*(.3+.7*k));e.ring.material.opacity=.35+.5*k;
-  const u=e.mesh.userData;u.aR.rotation.x=-2.4*k;if(e.state==='slam')u.aL.rotation.x=-2.4*k;
-  if(e.t<=0){e.ring.visible=false;u.aR.rotation.x=.4;u.aL.rotation.x=0;if(e.state==='slam'){sfx('growl');noise(.5,.5,120);if(hd(P.pos,e.pos)<5&&P.pos.y<.5)hurt(40);e.slamT=enr?5:7;}else if(hd(P.pos,e.pos)<reach+.35&&P.pos.y<.5)hurt(def.dmg);
+  const u=e.mesh.userData;u.aR.rotation.x=-2.4*k;if(e.state==='slam')u.aL.rotation.x=-2.4*k;if(u.rig){rigHold(u.rig,'SwordSlash',.5*k);u.rig.mixer.update(0);}
+  if(e.t<=0){e.ring.visible=false;u.aR.rotation.x=.4;u.aL.rotation.x=0;if(u.rig)rigOnce(u.rig,'SwordSlash',{at:.5,fade:0});if(e.state==='slam'){sfx('growl');noise(.5,.5,120);if(hd(P.pos,e.pos)<5&&P.pos.y<.5)hurt(40);e.slamT=enr?5:7;}else if(hd(P.pos,e.pos)<reach+.35&&P.pos.y<.5)hurt(def.dmg);
    e.state='chase';e.cd=def.cd*(enr?.75:1);}}
  else if(engage){e.state='chase';if(Math.random()<dt*.15)entSay(e,pick(SAY.troll),true,1.8);
   if(e.type==='boss'){e.slamT=(e.slamT==null?4:e.slamT)-dt;if(e.slamT<=0&&d<7){e.state='slam';e.tw=e.t=enr?1:1.3;entSay(e,'BODENSTAMPFER!',true,1.4);return finishTroll(e,dt,null,0);}}
@@ -139,6 +140,7 @@ function finishTroll(e,dt,dir,sp){
    if(ok){e.pos.x=nx;e.pos.z=nz;}e.mesh.rotation.y=Math.atan2(dir.x,dir.z);
    const u=e.mesh.userData;u.ph+=dt*sp*2.2;const s=Math.sin(u.ph)*.5;u.lL.rotation.x=s;u.lR.rotation.x=-s;}}
  else if(e.state!=='wind'&&e.state!=='slam'){const u=e.mesh.userData;u.lL.rotation.x*=.85;u.lR.rotation.x*=.85;if(hd(e.pos,P.pos)<12)e.mesh.rotation.y+=(Math.atan2(P.pos.x-e.pos.x,P.pos.z-e.pos.z)-e.mesh.rotation.y)*0;}
+ {const u=e.mesh.userData;if(u.rig&&e.state!=='wind'&&e.state!=='slam')rigHuman(u,dt,{moving:!!(dir&&sp>0),speed:(sp||0)*1.3/e.def.scale+.8});}
  e.mesh.position.set(e.pos.x,0,e.pos.z);const sc=e.def.scale;e.mesh.scale.setScalar(e.flash>0?sc*(1+e.flash*.3):sc);if(e.flash>0)e.flash-=dt;
  const d=hd(e.pos,P.pos);if(d<16&&(e.hp<e.def.hp||e.state!=='idle')){e.bar.style.display='';e.bar.firstChild.style.width=Math.max(0,e.hp/e.def.hp*100)+'%';e.bar.dataset.n=e.def.name;place(e.bar,e.pos,sc*1.05+.6);}else e.bar.style.display='none';
  if(e.say){e.say.t-=dt;if(e.say.t<=0){e.say.e.remove();e.say=null;}else place(e.say.e,e.pos,sc*1.05+1.1);}}
@@ -185,13 +187,13 @@ function updForest(dt){
    else if(d<6&&inF&&e.cd<=0){e.state='charge';e.t2=1.3;e.cdir=V().subVectors(P.pos,e.pos).setY(0).normalize();entSay(e,'😤',true,1.2);}}
   if(!dir&&e.state!=='rest'&&e.state!=='charge'){if(!e.tgt||e.t<=0||hd(e.pos,e.tgt)<.5){e.tgt=V(e.home.x+rnd(-10,10),0,e.home.z+rnd(-10,10));e.t=rnd(3,7);}dir=ftv.subVectors(e.tgt,e.pos);sp=ENT[e.k].sp;}
   if(dir&&sp>0){dir.y=0;const L=dir.length();if(L>.01){const nx=e.pos.x+dir.x/L*sp*dt,nz=e.pos.z+dir.z/L*sp*dt;if(fOK(nx,nz)&&!inCave(nx,nz)){e.pos.x=nx;e.pos.z=nz;}else{e.tgt=null;e.t=0;if(e.state==='charge'){e.state='rest';e.t2=1.2;}}e.mesh.rotation.y=Math.atan2(dir.x,dir.z);}}
-  e.mesh.position.set(e.pos.x,Math.abs(Math.sin(TIME*10+e.ph))*(sp>2?.12:.03),e.pos.z);
+  e.mesh.position.set(e.pos.x,animalTick(e.mesh,dt,dir&&sp>0?sp:0,{gallop:2.4,gallopRef:e.k==='wolf'?4.2:5.6,walkRef:e.k==='wolf'?1.4:1.3})?0:Math.abs(Math.sin(TIME*10+e.ph))*(sp>2?.12:.03),e.pos.z);
   if(e.flash>0){e.flash-=dt;e.mesh.scale.setScalar(1+e.flash*.5);}else e.mesh.scale.setScalar(1);
   if(e.say){e.say.t-=dt;if(e.say.t<=0){e.say.e.remove();e.say=null;}else place(e.say.e,e.pos,1.9);}}
  // Angriff mit dem Speer
  if(P.thrust>0){P.thrust-=dt;P.mesh.userData.aR.rotation.x=-1.6;}
  if(S.shop.spear&&inF){forest.atk+=dt;let tg=null,bd=99;for(const e of forest.ents)if(!e.dead&&e.k!=='fairy'){const d=hd(e.pos,P.pos),r=e.k==='troll'?1.9+e.def.scale*.35:1.9;if(d<r&&d<bd){bd=d;tg=e;}}
-  if(tg&&forest.atk>.55){forest.atk=0;const dm=pDmg()*(tg.k==='troll'?1-tg.def.armor:1);tg.hp-=dm;tg.flash=.25;P.thrust=.18;P.yaw=Math.atan2(tg.pos.x-P.pos.x,tg.pos.z-P.pos.z);sfx('hit');
+  if(tg&&forest.atk>.55){forest.atk=0;const dm=pDmg()*(tg.k==='troll'?1-tg.def.armor:1);tg.hp-=dm;tg.flash=.25;P.thrust=.18;if(P.mesh.userData.rig)rigOnce(P.mesh.userData.rig,'Punch',{ts:1.6,at:.15});P.yaw=Math.atan2(tg.pos.x-P.pos.x,tg.pos.z-P.pos.z);sfx('hit');
    if(tg.k!=='troll'){const pv2=V().subVectors(tg.pos,P.pos).setY(0).normalize().multiplyScalar(.7);if(fOK(tg.pos.x+pv2.x,tg.pos.z+pv2.z))tg.pos.add(pv2);}
    if(tg.k==='troll'&&tg.state==='idle')tg.state='chase';
    if(tg.hp<=0){if(tg.k==='troll'){despawnTroll(tg);trollDefeated(tg);}else{killEnt(tg);S.stats.hunted++;for(let i=0;i<ENT[tg.k].meat;i++)spawnPick('meat',V(tg.pos.x+rnd(-.6,.6),0,tg.pos.z+rnd(-.6,.6)));float(tg.pos.clone().setY(1.8),'🏹 erlegt');}}}}

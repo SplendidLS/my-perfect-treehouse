@@ -124,4 +124,6 @@ for (const [g, list] of [['tex', MANIFEST.tex], ['hdri', MANIFEST.hdri], ['model
   credits.push(`| ${k} | [${info.name}](https://polyhaven.com/a/${v.id}) | ${Object.keys(info.authors || {}).join(', ')} |`);
 }
 fs.writeFileSync(path.join(OUT, 'QUELLEN.md'), `# Quellen der Grafik-Assets\n\nAlle Texturen, Himmel und 3D-Modelle stammen von [Poly Haven](https://polyhaven.com) und stehen unter der Lizenz [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (gemeinfrei). Sie wurden für das Spiel verkleinert (\`tools/assets/build.mjs\`).\n\n| Im Spiel | Original | Urheber |\n|---|---|---|\n${credits.join('\n')}\n`);
+// Figuren und Tiere (chars.mjs) haben einen eigenen Abschnitt, der beim Neuschreiben erhalten bleibt
+fs.appendFileSync(path.join(OUT, 'QUELLEN.md'), '\n\n## Figuren und Tiere\n\nAlle Figuren und Tiere in `chars/` stammen von [Quaternius](https://quaternius.com) und stehen unter der Lizenz [CC0](https://creativecommons.org/publicdomain/zero/1.0/): Ultimate Animated Character Pack (November 2019) und Ultimate Animated Animals (Juli 2021). Aufbereitet mit `tools/assets/chars.mjs`.\n');
 console.table(report);

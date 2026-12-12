@@ -57,3 +57,40 @@ export const TREES = {
 TREES.tree_b = { id: 'island_tree_01', leaves: 'leaves', clumps: 110, cardScale: 1.3, woodRatio: 0.004, woodError: 0.08 };
 TREES.fir = { id: 'fir_tree_01', variant: '_a_LOD0', leaves: 'twig', clumps: 170, shotScale: 0.9, cardScale: 1.4, woodRatio: 0.008, woodError: 0.04 };
 TREES.fir2 = { id: 'fir_tree_01', variant: '_b_LOD0', leaves: 'twig', clumps: 150, shotScale: 0.9, cardScale: 1.4, woodRatio: 0.008, woodError: 0.04 };
+
+// Figuren und Tiere von Quaternius (CC0): Ultimate Animated Character Pack (Nov 2019) und Ultimate Animated Animals (Juli 2021).
+// Die Pakete sind nicht direkt abrufbar: von quaternius.com laden, entpacken und den Ordner an chars.mjs übergeben.
+// Alle Menschen teilen ein Skelett. Ihre Animationen liegen einmal in 'hanim', die Figuren selbst ohne Animation.
+// file = glTF-Name im Paket, ratio = Anteil der Dreiecke nach dem Vereinfachen
+export const CHARS = {
+  player:   { file: 'Cowboy_Male', ratio: 0.8 },
+  cowgirl:  { file: 'Cowboy_Female', ratio: 0.42 },
+  suitF:    { file: 'Suit_Female', ratio: 0.42 },
+  suitM:    { file: 'Suit_Male', ratio: 0.42 },
+  casualM:  { file: 'Casual_Male', ratio: 0.42 },
+  casualF:  { file: 'Casual_Female', ratio: 0.42 },
+  casual2M: { file: 'Casual2_Male', ratio: 0.8 },
+  casual2F: { file: 'Casual2_Female', ratio: 0.42 },
+  casual3M: { file: 'Casual3_Male', ratio: 0.49 },
+  casual3F: { file: 'Casual3_Female', ratio: 0.35 },
+  bald:     { file: 'Casual_Bald' },
+  doctorF:  { file: 'Doctor_Female_Old', ratio: 0.42 },
+  chefM:    { file: 'Chef_Male', ratio: 0.49 },
+  chefF:    { file: 'Chef_Female', ratio: 0.35 },
+  chefHat:  { file: 'Chef_Hat', ratio: 0.8 },
+  oldM:     { file: 'OldClassy_Male', ratio: 0.49 },
+  oldF:     { file: 'OldClassy_Female', ratio: 0.42 },
+  viking:   { file: 'Viking_Male', ratio: 0.42 },
+  goblin:   { file: 'Goblin_Male' },
+  wizard:   { file: 'Wizard', ratio: 0.42 },
+};
+export const HANIM = { file: 'Casual_Male', clips: ['Idle', 'Walk', 'Run', 'Walk_Carry', 'Run_Carry', 'SitDown', 'PickUp', 'Punch', 'SwordSlash', 'Victory', 'Death'] };
+export const ANIMALS = {
+  alpaca: { file: 'Alpaca' },
+  donkey: { file: 'Donkey' },
+  pony:   { file: 'Horse' },
+  deer:   { file: 'Deer' },
+  stag:   { file: 'Stag' },
+  wolf:   { file: 'Wolf' },
+};
+export const ANIMAL_CLIPS = ['Idle', 'Walk', 'Gallop', 'Eating', 'Death'];

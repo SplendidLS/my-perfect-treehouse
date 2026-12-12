@@ -224,12 +224,12 @@ function buildZoo(){const g=sceneGroup();const [x0,x1,z0,z1]=PEN;flat(mesh(new T
  mesh(bx(1.4,.35,.6),mat.wood,26.3,.3,3.6,g);zoo.hay=mesh(bx(1.2,.1,.4),MC(0xe2c35a),26.3,.5,3.6,g);
  mesh(cyl(.6,.6,1,10),MC(0xe2c35a),17.5,.5,-5.5,g).rotation.z=Math.PI/2;mesh(bx(2.5,1.8,2),mat.wood,25,.9,-5.6,g);mesh(new T.ConeGeometry(2,1,4),MC(0x7a3b2a),25,2.3,-5.6,g).rotation.y=Math.PI/4;
  mesh(new T.PlaneGeometry(2.2,.5),new T.MeshStandardMaterial({map:signTex('STREICHELZOO',26)}),21.5,1.3,3.08,g).castShadow=false;
- for(const k of ['goat','goat','sheep','sheep','pig','rabbit','rabbit','rabbit']){const m=animalMesh(k);const a={k,mesh:m,pos:V(rnd(17,26),0,rnd(-6,2)),tgt:null,t:0,sp:k==='rabbit'?1.4:.8};m.position.copy(a.pos);zoo.animals.push(a);}
+ for(const k of ['alpaca','alpaca','donkey','donkey','pony']){const m=new T.Group(),fb=animalMesh(k==='alpaca'?'goat':k==='donkey'?'sheep':'pig');scene.remove(fb);m.add(fb);scene.add(m);animalAttach(m,k,{alpaca:1.75,donkey:1.35,pony:1.45}[k],fb);const a={k,mesh:m,pos:V(rnd(17,26),0,rnd(-6,2)),tgt:null,t:0,sp:.8};m.position.copy(a.pos);zoo.animals.push(a);}
  zooPile=mkPile(21.5,.75,3.4);pop(g);}
 function updZoo(dt){if(!B('zoo'))return;zoo.feed=Math.max(0,zoo.feed-dt*.0025);zoo.hay.scale.y=.2+zoo.feed*3;zoo.hay.visible=zoo.feed>.05;
  const lure=[];if(P.pos.y<.5&&P.pos.z>3.2&&P.pos.z<5.5&&P.pos.x>PEN[0]&&P.pos.x<PEN[1])lure.push(P.pos);for(const g of guests)if(g.zoo)lure.push(g.pos);
  for(const a of zoo.animals){a.t-=dt;if(!a.tgt||a.t<=0){if(lure.length&&Math.random()<.6){const l=pick(lure);a.tgt=V(Math.min(PEN[1]-.6,Math.max(PEN[0]+.6,l.x+rnd(-1.2,1.2))),0,PEN[3]-.6-rnd(0,.5));}else a.tgt=V(rnd(PEN[0]+.8,PEN[1]-.8),0,rnd(PEN[2]+.8,PEN[3]-.8));a.t=rnd(3,7);}
-  tv.subVectors(a.tgt,a.pos);const L=tv.length();if(L>.1){a.pos.addScaledVector(tv,Math.min(1,a.sp*dt/L));a.mesh.rotation.y=Math.atan2(tv.x,tv.z);a.mesh.position.y=a.k==='rabbit'?Math.abs(Math.sin(TIME*9))*.15:0;}else a.mesh.position.y=0;
+  tv.subVectors(a.tgt,a.pos);const L=tv.length();if(L>.1){a.pos.addScaledVector(tv,Math.min(1,a.sp*dt/L));a.mesh.rotation.y=Math.atan2(tv.x,tv.z);animalTick(a.mesh,dt,a.sp,{walkRef:.9,graze:.6});}else animalTick(a.mesh,dt,0,{graze:.6});
   a.mesh.position.x=a.pos.x;a.mesh.position.z=a.pos.z;}}
 // Kiosk, Modegeschäft
 const sellers=[];
@@ -238,7 +238,7 @@ function buildKiosk(){const g=sceneGroup(),x=6.5,z=25.5;mesh(bx(2.2,2,3),MC(0xd9
  mesh(bx(2.4,.15,3.4),MC(0x7a3b2a),x,2.1,z,g);for(let i=0;i<4;i++)mesh(cyl(.08,.08,.2,8),MC([0xf2a900,0xf15bb5,0x7cc24a,0xffffff][i]),x-1.25,1.27,z-.9+i*.6,g);
  mesh(new T.PlaneGeometry(1.8,.45),new T.MeshStandardMaterial({map:signTex('KIOSK')}),x-1.12,2.55,z,g).rotation.y=-Math.PI/2;
  kioskPile=mkPile(x-1.25,1.2,z+1.2);addBlock(x-1.1,x+1.1,z-1.5,z+1.5,0);
- const s=agent(person(0xe05a3a,pick(SKIN),pick(HAIR),{cap:0xe05a3a}),V(x-.4,0,z),1);s.role='kiosk';s.nameEl=mkEl('','nm');s.yaw=-Math.PI/2;s.mesh.rotation.y=-Math.PI/2;sellers.push(s);pop(g);}
+ const s=agent(person(0xe05a3a,pick(SKIN),pick(HAIR),{cap:0xe05a3a,model:'casualM',shirt:'Shirt'}),V(x-.4,0,z),1);s.role='kiosk';s.nameEl=mkEl('','nm');s.yaw=-Math.PI/2;s.mesh.rotation.y=-Math.PI/2;sellers.push(s);pop(g);}
 function buildFashion(){const g=sceneGroup(),x0=12.5,x1=17.5,z0=19.5,z1=24.5;
  mesh(bx(x1-x0,.12,z1-z0),MC(0xeee4d3),(x0+x1)/2,.06,(z0+z1)/2,g);
  const w=(a,b,c,d)=>{mesh(bx(b-a,2.4,d-c,1,1),MC(0xf1e3cf),(a+b)/2,1.2,(c+d)/2,g);addBlock(a,b,c,d,0);};
@@ -248,7 +248,7 @@ function buildFashion(){const g=sceneGroup(),x0=12.5,x1=17.5,z0=19.5,z1=24.5;
  mesh(bx(1.2,.9,.6),mat.wood,16.3,.45,21.5,g);
  mesh(new T.PlaneGeometry(2.6,.55),new T.MeshStandardMaterial({map:signTex('MODE',34)}),x0-.02,2.7,22,g).rotation.y=-Math.PI/2;mesh(bx(.1,.6,2.8),MC(0x7a4e26),x0-.1,2.7,22,g);
  fashionPile=mkPile(16.3,.95,21.5);
- const s=agent(person(0x2a2a2a,pick(SKIN),pick(HAIR)),V(16.3,0,22.3),1);s.role='fashion';s.nameEl=mkEl('','nm');s.yaw=Math.PI;s.mesh.rotation.y=Math.PI;sellers.push(s);pop(g);}
+ const s=agent(person(0x2a2a2a,pick(SKIN),pick(HAIR),{model:'suitM'}),V(16.3,0,22.3),1);s.role='fashion';s.nameEl=mkEl('','nm');s.yaw=Math.PI;s.mesh.rotation.y=Math.PI;sellers.push(s);pop(g);}
 function flowerBox(r){if(!roomG[r.id]||roomG[r.id].getObjectByName('fb'))return;const g=new T.Group();g.name='fb';roomG[r.id].add(g);const z=r.s?r.z1+.15:r.z0-.15;
  mesh(bx(1.6,.25,.25),mat.wood,r.cx,r.y+1.1,z,g);for(let i=0;i<6;i++)mesh(new T.SphereGeometry(.09,6,4),MC([0xe63946,0xffd23f,0xf15bb5][i%3]),r.cx-.6+i*.24,r.y+1.3,z,g);}
 
