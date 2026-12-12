@@ -26,7 +26,8 @@ const FR=[-70,70,-175,-29];
 // ======================================================= Wilder Wald (Landschaft)
 // Orte im Wald (auch von forest.js genutzt)
 const FPL={camp:V(-35,0,-100),swamp:V(-45,0,-84),gateZ:-125,cave:V(0,0,-152),caveR:13,mine:V(25,0,-50),glade:V(-22,0,-75)};
-const FT=[],FTD=[],FTG=new Map();let ftMeshes=null;
+const FT=[],FTD=[],FTG=new Map();let ftMeshes=null,forestFloorM=null;
+const SCAT={bush:[],stone:[],under:[],forest:[],flower:[]};// Positionen für die echten Modelle (assets.js)
 const ftKey=(x,z)=>Math.floor(x/4)+','+Math.floor(z/4);
 function treeHit(x,z,r){const cx=Math.floor(x/4),cz=Math.floor(z/4);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=FTG.get((cx+i)+','+(cz+j));if(a)for(const t of a)if((x-t.x)**2+(z-t.z)**2<(t.r+r)**2)return true;}return false;}
 {
@@ -42,8 +43,9 @@ function treeHit(x,z,r){const cx=Math.floor(x/4),cz=Math.floor(z/4);for(let i=-1
   if(t[3]){for(let k=0;k<3;k++){q.setFromEuler(e.set(0,R()*3,0));const m2=new T.Matrix4().compose(p.set(t[0],(3+k*1.7)*t[2],t[1]),q,sc.set((2.6-k*.6)*t[2],3*t[2],(2.6-k*.6)*t[2]));coneI.setMatrixAt(ci,m2);d.idx.push([coneI,ci,m2]);ci++;}}
   else{for(let k=0;k<3;k++){const m2=new T.Matrix4().compose(p.set(t[0]+(k-1)*.9*t[2],(4.2+k%2*1.1)*t[2],t[1]+(k%2?-.6:.4)),q.set(0,0,0,1),sc.set((2.4-k*.3)*t[2],(2.1-k*.2)*t[2],(2.4-k*.3)*t[2]));ballI.setMatrixAt(bi,m2);d.idx.push([ballI,bi,m2]);bi++;}}
   const tr={x:t[0],z:t[1],r:.45*t[2]};FT.push(tr);FTD.push(d);const k=ftKey(tr.x,tr.z);if(!FTG.has(k))FTG.set(k,[]);FTG.get(k).push(tr);});
+ {let n=0,tr=0;while(n<150&&tr<6000){tr++;const x=FR[0]+2+R()*(FR[1]-FR[0]-4),z=FR[2]+2+R()*(FR[3]-FR[2]-4);if(!okp(x,z)||treeHitPts(pts,x,z)||SCAT.forest.some(f=>(f.x-x)**2+(f.z-z)**2<9))continue;const k=n%5;SCAT.forest.push({x,z,k:['stump','log','rocks','branches','rocks'][k],ry:R()*6.28,s:.8+R()*.5});n++;}}
  ftMeshes=[trunkI,coneI,ballI];ftMeshes.forEach(o=>{o.castShadow=true;o.receiveShadow=true;scene.add(o);});
- const ffT=grassTex.clone();ffT.needsUpdate=true;ffT.repeat.set(13,13);const fl=flat(mesh(new T.PlaneGeometry(FR[1]-FR[0],FR[3]-FR[2]+4),M(0x7f9466,{map:ffT}),(FR[0]+FR[1])/2,.01,(FR[2]+FR[3])/2-2));fl.receiveShadow=true;
+ const ffT=grassTex.clone();ffT.needsUpdate=true;ffT.repeat.set(13,13);forestFloorM=M(0x7f9466,{map:ffT});const fl=flat(mesh(new T.PlaneGeometry(FR[1]-FR[0],FR[3]-FR[2]+4),forestFloorM,(FR[0]+FR[1])/2,.01,(FR[2]+FR[3])/2-2));fl.receiveShadow=true;
  flat(mesh(new T.PlaneGeometry(3,FR[3]-FR[2]),mat.dirt,0,.025,(FR[2]+FR[3])/2));
  flat(mesh(new T.PlaneGeometry(FR[1]-FR[0]+20,4),mat.water,0,.06,-62));
  for(let i=0;i<64;i++){const x=FR[0]-8+i*2.4;for(const z of [-64.2,-59.8])mesh(new T.DodecahedronGeometry(.35+R()*.3,0),mat.stone,x+R(),.1,z+(R()-.5)*.4);}
@@ -52,8 +54,8 @@ function treeHit(x,z,r){const cx=Math.floor(x/4),cz=Math.floor(z/4);for(let i=-1
  for(let i=0;i<3;i++)mesh(bx(.15,.15,1.4),mat.stem,24.2+i*.8,.08,-45.6);
  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;mesh(cyl(.06,.08,.25,6),mat.white,-22+Math.cos(a)*3,.12,-75+Math.sin(a)*3);mesh(new T.SphereGeometry(.22,10,6,0,Math.PI*2,0,Math.PI/2),M(0x7ad1ff,{emissive:0x3aa0ff,emissiveIntensity:.8}),-22+Math.cos(a)*3,.24,-75+Math.sin(a)*3);}
  {const n=520,fI=new T.InstancedMesh(new T.ConeGeometry(.35,.6,5),MC(0x26481c),n),m=new T.Matrix4();let k=0;
-  for(let i=0;i<n*2&&k<n;i++){const x=FR[0]+R()*(FR[1]-FR[0]),z=FR[2]+R()*(FR[3]-FR[2]);if(z>-66&&z<-58)continue;if(Math.hypot(x-FPL.cave.x,z-FPL.cave.z)<FPL.caveR+1)continue;const s2=.7+R()*.7;m.compose(p.set(x,.3*s2,z),q.setFromEuler(e.set(0,R()*3,0)),sc.set(s2,s2,s2));fI.setMatrixAt(k++,m);}
-  fI.count=k;fI.receiveShadow=true;scene.add(fI);}
+  for(let i=0;i<n*2&&k<n;i++){const x=FR[0]+R()*(FR[1]-FR[0]),z=FR[2]+R()*(FR[3]-FR[2]);if(z>-66&&z<-58)continue;if(Math.hypot(x-FPL.cave.x,z-FPL.cave.z)<FPL.caveR+1)continue;const s2=.7+R()*.7,ry=R()*3;m.compose(p.set(x,.3*s2,z),q.setFromEuler(e.set(0,ry,0)),sc.set(s2,s2,s2));fI.setMatrixAt(k++,m);SCAT.under.push({x,z,s2,ry});}
+  fI.count=k;fI.receiveShadow=true;scene.add(fI);SCAT.underMesh=fI;}
  const sg=mesh(new T.PlaneGeometry(2.2,.5),new T.MeshStandardMaterial({map:signTex('BRÜCKENZOLL 150 €',24)}),-3,1.6,-56.3);mesh(cyl(.06,.06,1.6,6),mat.dark,-3,.8,-56.35);
 }
 function updForestCut(){if(!ftMeshes)return;const px=P.pos.x,pz=P.pos.z,inF=pz<-28;const zero=new T.Matrix4().makeScale(0,0,0);let ch=false;
@@ -66,10 +68,29 @@ const NOGRASS=[[-1.8,1.8,12,60],[-23,-14,5,13.2],[7,27.5,7.5,14],[-30.5,-24.5,3.
   q.setFromEuler(e.set((R()-.5)*.5,R()*3,(R()-.5)*.5));const sc=.6+R()*.9;m.compose(p.set(x,.18*sc,z),q,s.set(sc,sc,sc));gI.setMatrixAt(k,m);gI.setColorAt(k,c.setHSL(.24+R()*.08,.45+R()*.2,.22+R()*.18));k++;}
  gI.count=k;gI.receiveShadow=true;scene.add(gI);
  const fl=[0xffffff,0xffd23f,0xe55b8f,0x9b7be8,0xff8a3d];
- for(let i=0;i<260;i++){const a=R()*Math.PI*2,r=6+Math.sqrt(R())*32,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(NOGRASS.some(g=>inRect(g,x,z,1)))continue;mesh(new T.SphereGeometry(.07,6,4),MC(fl[i%5]),x,.22,z).castShadow=false;}
- for(let i=0;i<70;i++){const a=R()*Math.PI*2,r=10+R()*28,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(NOGRASS.some(g=>inRect(g,x,z,1.5)))continue;const b=mesh(new T.IcosahedronGeometry(.35+R()*.45,1),mat.bush,x,.2,z);b.scale.y=.65;}
- for(let i=0;i<25;i++){const a=R()*Math.PI*2,r=10+R()*28,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(NOGRASS.some(g=>inRect(g,x,z,1.5)))continue;const b=mesh(new T.DodecahedronGeometry(.3+R()*.4,0),mat.stone,x,.12,z);b.scale.y=.55;}
+ for(let i=0;i<260;i++){const a=R()*Math.PI*2,r=6+Math.sqrt(R())*32,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(NOGRASS.some(g=>inRect(g,x,z,1)))continue;const f=mesh(new T.SphereGeometry(.07,6,4),MC(fl[i%5]),x,.22,z);f.castShadow=false;SCAT.flower.push({x,z,m:f});}
+ for(let i=0;i<70;i++){const a=R()*Math.PI*2,r=10+R()*28,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(NOGRASS.some(g=>inRect(g,x,z,1.5)))continue;const r0=.35+R()*.45,b=mesh(new T.IcosahedronGeometry(r0,1),mat.bush,x,.2,z);b.scale.y=.65;SCAT.bush.push({x,z,r:r0,m:b,ry:R()*6.28});}
+ for(let i=0;i<25;i++){const a=R()*Math.PI*2,r=10+R()*28,x=FC.x+Math.cos(a)*r,z=FC.z+Math.sin(a)*r;if(NOGRASS.some(g=>inRect(g,x,z,1.5)))continue;const r0=.3+R()*.4,b=mesh(new T.DodecahedronGeometry(r0,0),mat.stone,x,.12,z);b.scale.y=.55;SCAT.stone.push({x,z,r:r0,m:b,ry:R()*6.28});}
 }
+
+// ======================================================= Echte Grafik (Poly Haven)
+retex(mat.grass,'lawn',[150,150],{anti:.05,color:0x8fb070,n:.8});
+retex(forestFloorM,'forest',[46,50],{anti:.06,color:0xb9b29c,n:.9});
+retex(mat.dirt,'path',[1,13],{color:0xe8dccb});
+retex(mat.bark,'bark',[2,6],{n:1.2});
+retex(mat.stem,'bark',[1,2],{color:0x9a8a7a});
+retex(mat.stone,'rock',[1,1],{color:0xd8d2c4});
+// Lichtung: Büsche und Steine gegen echte Pflanzen und Felsen tauschen, dazu Klee mit Blüten
+const BUSHK=['nettle','fern','shrub'],BUSHW={nettle:2,fern:2.4,shrub:2.2};
+for(const k of BUSHK)whenModel(k,()=>{const mine=SCAT.bush.filter((b,i)=>BUSHK[i%3]===k);mine.forEach(b=>b.m.visible=false);
+ instModel(k,mine.map((b,i)=>({x:b.x,z:b.z,w:b.r*BUSHW[k],ry:b.ry,v:i})),{shadow:k!=='fern'});});
+whenModel('rocks',()=>{SCAT.stone.forEach(b=>b.m.visible=false);instModel('rocks',SCAT.stone.map((b,i)=>({x:b.x,y:-.04,z:b.z,h:b.r*.9,ry:b.ry,v:i})));});
+whenModel('sorrel',()=>{SCAT.flower.forEach(f=>f.m.visible=false);instModel('sorrel',SCAT.flower.map((f,i)=>({x:f.x,z:f.z,w:.35+Math.random()*.25,hmax:.3,ry:Math.random()*6.28,v:i})),{shadow:false});});
+// Wilder Wald: Farne statt Kegel-Unterholz, dazu Baumstümpfe, Totholz und bemooste Felsen
+whenModel('fern',()=>{SCAT.underMesh.visible=false;instModel('fern',SCAT.under.map((u,i)=>({x:u.x,z:u.z,w:1.5*u.s2,ry:u.ry,v:i})),{shadow:false});});
+const FH={stump:.7,log:.3,rocks:.9,branches:.35};
+for(const k of Object.keys(FH))whenModel(k,()=>{const list=SCAT.forest.filter(f=>f.k===k);instModel(k,list.map((f,i)=>({x:f.x,z:f.z,h:FH[k]*f.s,ry:f.ry,v:i})));
+ if(k!=='branches')for(const f of list){const tr={x:f.x,z:f.z,r:(k==='log'?.8:.6)*f.s};FT.push(tr);const kk=ftKey(tr.x,tr.z);if(!FTG.has(kk))FTG.set(kk,[]);FTG.get(kk).push(tr);}});
 
 // ======================================================= Overlays
 const ov=$('ov'),pv=V();

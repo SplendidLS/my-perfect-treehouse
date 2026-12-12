@@ -13,6 +13,7 @@ Steuerung: WASD oder Pfeiltasten, auf dem Handy mit dem Finger ziehen. Der Shop 
 | index.html | Seitengerüst und HUD |
 | css/style.css | Gestaltung der Oberfläche |
 | js/core.js | Renderer, Licht, Texturen, Materialien, Sound |
+| js/assets.js | Lädt die echte Grafik (Poly Haven) im Hintergrund nach und tauscht sie ein |
 | js/world.js | Landschaft, Wilder Wald, Bildschirm-Beschriftungen |
 | js/data.js | Räume, Bauplätze, Wegenetz, Kollision |
 | js/actors.js | Figuren, Gerichte, tragbare Gegenstände |
@@ -22,4 +23,8 @@ Steuerung: WASD oder Pfeiltasten, auf dem Handy mit dem Finger ziehen. Der Shop 
 | js/forest.js | Abenteuer im Wilden Wald |
 | js/game.js | Spiellogik, Hinweise, Render-Schleife |
 
-Keine Build-Schritte. three.js r128 wird von cdnjs geladen. Der Spielstand liegt versioniert im `localStorage` (Schlüssel `treehouse3d_v2`, Feld `v`) und lässt sich im Shop als Datei sichern und laden.
+## Echte Grafik
+
+Texturen, Himmelslicht und 3D-Modelle stammen von Poly Haven (CC0, Nachweis in `assets/QUELLEN.md`). Sie liegen verkleinert in `assets/` und werden nach dem Start geladen; bis dahin und ohne Netz läuft die eingebaute Grafik. Neu erzeugen: `cd tools/assets && npm install && node build.mjs` (Auswahl in `tools/assets/manifest.mjs`).
+
+Keine Build-Schritte für das Spiel selbst. three.js r128 wird von cdnjs geladen. Der Spielstand liegt versioniert im `localStorage` (Schlüssel `treehouse3d_v2`, Feld `v`) und lässt sich im Shop als Datei sichern und laden.

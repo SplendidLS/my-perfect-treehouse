@@ -6,3 +6,6 @@
 - Test: Headless-Chromium mit SwiftShader, three.js lokal einspeisen, `window.__tree.update(dt)` für schnelle Simulation. Lange Simulationen in kleinen Häppchen mit Pausen fahren, sonst verliert SwiftShader den WebGL-Kontext.
 - Bei jeder Veröffentlichung die Versionsnummer `?v=` an allen css- und js-Verweisen in index.html erhöhen, damit Browser keine alten Dateien aus dem Cache nehmen.
 - Sprache der Oberfläche: Deutsch.
+- Echte Grafik: Assets in tools/assets/manifest.mjs eintragen und mit `node build.mjs <name>` bauen. Im Spiel nie auf ein Modell warten: `withModel(k,parent,ersatz,echt)` baut erst die eingebaute Grafik und tauscht später, `instModel()` für viele Kopien, `retex()` für Materialien. Bei geänderten Assets `ASSET_V` in js/assets.js erhöhen.
+- Sammel-Modelle von Poly Haven (mehrere Pflanzen oder Steine nebeneinander) mit `set: true` bauen; jede Variante wird dann einzeln platziert. Größe über `w` (Breite) und `hmax` steuern, nicht nur über die Höhe.
+- Poly-Haven-Pflanzen und -Bäume sind Fotoscans mit sehr vielen Dreiecken. Bäume (oft Millionen Dreiecke) eignen sich nicht direkt.

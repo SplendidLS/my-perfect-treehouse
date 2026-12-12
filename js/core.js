@@ -28,7 +28,7 @@ const scene=new T.Scene();scene.fog=new T.Fog(0xd5e9f2,45,110);
 const camera=new T.PerspectiveCamera(45,1,0.1,600);
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
-scene.add(new T.HemisphereLight(0xe4f4ff,0x506b30,0.65));
+const hemi=new T.HemisphereLight(0xe4f4ff,0x506b30,0.65);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff0d0,1.35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:130});sun.shadow.bias=-0.0006;sun.shadow.radius=3;
 scene.add(sun,sun.target);

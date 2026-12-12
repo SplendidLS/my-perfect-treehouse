@@ -1,0 +1,86 @@
+{
+ "tex": {
+  "lawn": {
+   "diff": "tex/lawn.webp",
+   "nor": "tex/lawn_n.webp"
+  },
+  "forest": {
+   "diff": "tex/forest.webp",
+   "nor": "tex/forest_n.webp"
+  },
+  "path": {
+   "diff": "tex/path.webp",
+   "nor": "tex/path_n.webp"
+  },
+  "plank": {
+   "diff": "tex/plank.webp",
+   "nor": "tex/plank_n.webp"
+  },
+  "bark": {
+   "diff": "tex/bark.webp",
+   "nor": "tex/bark_n.webp"
+  },
+  "sand": {
+   "diff": "tex/sand.webp",
+   "nor": "tex/sand_n.webp"
+  },
+  "gravel": {
+   "diff": "tex/gravel.webp",
+   "nor": "tex/gravel_n.webp"
+  },
+  "rock": {
+   "diff": "tex/rock.webp",
+   "nor": "tex/rock_n.webp"
+  }
+ },
+ "hdri": {
+  "sky": "hdri/sky.hdr"
+ },
+ "models": {
+  "fern": {
+   "f": "models/fern.glb",
+   "set": true
+  },
+  "shrub": {
+   "f": "models/shrub.glb",
+   "set": true
+  },
+  "nettle": {
+   "f": "models/nettle.glb",
+   "set": true
+  },
+  "sorrel": {
+   "f": "models/sorrel.glb",
+   "set": true
+  },
+  "rocks": {
+   "f": "models/rocks.glb",
+   "set": true
+  },
+  "stone": {
+   "f": "models/stone.glb"
+  },
+  "branches": {
+   "f": "models/branches.glb",
+   "set": true
+  },
+  "stump": {
+   "f": "models/stump.glb"
+  },
+  "log": {
+   "f": "models/log.glb"
+  },
+  "gnome": {
+   "f": "models/gnome.glb"
+  },
+  "firepit": {
+   "f": "models/firepit.glb"
+  },
+  "chest": {
+   "f": "models/chest.glb"
+  },
+  "lantern": {
+   "f": "models/lantern.glb"
+  }
+ }
+}

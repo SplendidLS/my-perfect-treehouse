@@ -157,5 +157,6 @@ load();
 camera.position.set(P.pos.x,P.pos.y+14,P.pos.z+12);
 $('load').remove();
 requestAnimationFrame(loop);
+loadAssets();
 addEventListener('beforeunload',save);
 window.__tree={S,P,SPOTS,NODES,ROOMS,TABLES,queue,guests,staff,frame,update,complete,buy,wc,pool,zoo,kitchen,piles,timers,beds,startChal,CHS,queenChal,get CHAL(){return CHAL;},forest,scene,camera,goals,gprog,SHOP};

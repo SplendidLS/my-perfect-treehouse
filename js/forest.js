@@ -56,7 +56,7 @@ function buildAdventure(){
  const sw=FPL.swamp;flat(mesh(new T.CircleGeometry(6.5,24),M(0x3b4a2a,{roughness:.2,metalness:.1,transparent:true,opacity:.9}),sw.x,.05,sw.z));
  for(let i=0;i<40;i++){const a=Math.random()*6.28,r=4+Math.random()*3.5;mesh(cyl(.02,.03,1.1,4),MC(0x6b7a3a),sw.x+Math.cos(a)*r,.55,sw.z+Math.sin(a)*r).castShadow=false;}
  // Höhle
- const cv=FPL.cave,R0=FPL.caveR,rockM=MC(0x6f6a60);flat(mesh(new T.CircleGeometry(R0+1,40),MC(0x2e2a24),cv.x,.02,cv.z)).receiveShadow=true;
+ const cv=FPL.cave,R0=FPL.caveR,rockM=M(0x6f6a60);retex(rockM,'rock',[1,1],{color:0x9a958a});flat(mesh(new T.CircleGeometry(R0+1,40),MC(0x2e2a24),cv.x,.02,cv.z)).receiveShadow=true;
  for(let a=0;a<Math.PI*2;a+=.17){if(Math.abs(a-Math.PI/2)<.26)continue;const x=cv.x+Math.cos(a)*R0,z=cv.z+Math.sin(a)*R0,s=1.3+Math.random()*.6,south=Math.sin(a)>.3;const r=mesh(new T.DodecahedronGeometry(s,0),rockM,x,s*.6,z);r.scale.y=south?.75:1.3+Math.random()*.4;r.rotation.y=Math.random()*3;addBlock(x-1.4,x+1.4,z-1.4,z+1.4,0);}
  for(const a of [Math.PI/2-.4,Math.PI/2+.4,Math.PI*.1,Math.PI*.9,Math.PI*1.3,Math.PI*1.7]){const x=cv.x+Math.cos(a)*(R0-2),z=cv.z+Math.sin(a)*(R0-2);mesh(cyl(.06,.08,1.6,6),mat.dark,x,.8,z);mesh(G.cone(.14,.35,6),mat.glow,x,1.75,z);}
  for(let i=0;i<14;i++){const b=mesh(cyl(.06,.06,.7,6),MC(0xe4dcc6),cv.x+rnd(-8,8),.06,cv.z+rnd(-8,8));b.rotation.z=Math.PI/2;b.rotation.y=Math.random()*3;}
@@ -88,7 +88,7 @@ function fairyMesh(){const g=new T.Group();const c=pick([0xff9fe0,0x9fe8ff,0xfff
  g.add(new T.Mesh(G.sph(.1,10,8),fairyMats[c][0]));g.add(new T.Mesh(G.sph(.32,12,8),fairyMats[c][1]));
  const wm=gc('fwing',()=>new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,side:T.DoubleSide,depthWrite:false})),wg=gc('fwingg',()=>new T.PlaneGeometry(.28,.18));
  for(const s of [-1,1]){const w=new T.Mesh(wg,wm);w.position.x=s*.16;g.add(w);}scene.add(g);return g;}
-function chestMesh(){const g=new T.Group();mesh(bx(.8,.5,.55),MC(0x7a4a22),0,.25,0,g);mesh(bx(.82,.18,.57),MC(0x5a3416),0,.59,0,g);mesh(bx(.84,.08,.59),mat.gold,0,.38,0,g);mesh(bx(.12,.16,.05),mat.gold,0,.42,.3,g);mesh(G.sph(.08,8,6),mat.glow,0,.85,0,g);scene.add(g);return g;}
+function chestMesh(){const g=new T.Group();withModel('chest',g,fb=>{mesh(bx(.8,.5,.55),MC(0x7a4a22),0,.25,0,fb);mesh(bx(.82,.18,.57),MC(0x5a3416),0,.59,0,fb);mesh(bx(.84,.08,.59),mat.gold,0,.38,0,fb);mesh(bx(.12,.16,.05),mat.gold,0,.42,.3,fb);},g=>placeModel('chest',g,0,0,0,.6));mesh(G.sph(.08,8,6),mat.glow,0,.85,0,g);scene.add(g);return g;}
 const ENT={deer:{hp:2,sp:1.6,run:5.6,meat:2},boar:{hp:4,sp:1.3,run:6.5,meat:3},wolf:{hp:3,sp:1.6,run:4.15,meat:1},fairy:{hp:1}};
 const inCave=(x,z)=>Math.hypot(x-FPL.cave.x,z-FPL.cave.z)<FPL.caveR+2;
 const groundBlock=(x,z)=>{for(const b of blockers)if(b.y===0&&x>b.x0-.35&&x<b.x1+.35&&z>b.z0-.35&&z<b.z1+.35)return true;return false;};

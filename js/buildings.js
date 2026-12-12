@@ -1,6 +1,7 @@
 // My Perfect Treehouse · buildings.js
 // ======================================================= Bauwerke
 const pops=[],upperG=[],spinners=[],bobbers=[];
+// Ersatzgrafik baut withModel in eine Untergruppe; pop skaliert die ganze Gruppe
 function pop(g){g.scale.setScalar(.01);pops.push({g,t:0});}
 function sceneGroup(up){const g=new T.Group();scene.add(g);if(up)upperG.push(g);return g;}
 const deckMat=mat.plank;
@@ -99,7 +100,7 @@ function buildWC(){const g=sceneGroup(),x=-8,z=8;
  mesh(cyl(.18,.16,.35,10),M(0x8ab0c8,{transparent:true,opacity:.7}),x+1.6,.5,z+2.2,g);mesh(bx(.5,.35,.5),mat.wood,x+1.6,.17,z+2.2,g);
  wcPile=mkPile(x+1.6,.7,z+2.2);pop(g);}
 const slots=[9.2,11.2,13.2,15.2,17.2,19.2,21.2,23.2,25.2].map(x=>({x,car:null}));
-const sandMat=M(0xffffff,{map:sandTex}),gravelMat=M(0xffffff,{map:gravelTex});
+const sandMat=M(0xffffff,{map:sandTex}),gravelMat=M(0xffffff,{map:gravelTex});retex(sandMat,'sand',[3,2],{color:0xf0e6d2});retex(gravelMat,'gravel',[14,1]);
 function buildPark(){const g=sceneGroup();flat(mesh(new T.PlaneGeometry(20,6.2),sandMat,17.2,.025,10.8,g)).receiveShadow=true;
  flat(mesh(new T.PlaneGeometry(56,4),gravelMat,34,.02,15.6,g)).receiveShadow=true;
  for(let i=0;i<10;i++){const x=8.2+i*2;mesh(cyl(.07,.08,.6,8),mat.stem,x,.3,8.1,g);if(i<9){const l=mesh(cyl(.09,.09,1.1,8),mat.stem,x+1,.09,8.6,g);l.rotation.z=Math.PI/2;}}
@@ -232,13 +233,14 @@ function flowerBox(r){if(!roomG[r.id]||roomG[r.id].getObjectByName('fb'))return;
 const DECO={
  sign:()=>{const g=sceneGroup();mesh(cyl(.08,.08,2,6),mat.dark,2.4,1,22,g);const t=ctex(256,96,(c,w,h)=>{c.fillStyle='#e8c88f';c.fillRect(0,0,w,h);c.strokeStyle='#6b4020';c.lineWidth=8;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#3b2a14';c.font='900 30px Nunito,system-ui';c.textAlign='center';c.fillText('Baumhaus',w/2,42);c.fillText('Hotel',w/2,78);});mesh(bx(1.6,.6,.08),new T.MeshStandardMaterial({map:t}),2.4,1.9,22,g);pop(g);},
  plants:()=>{const g=sceneGroup();for(const [x,z] of [[-4.4,4.4],[4.4,4.4],[-1.6,4.6],[1.6,4.6]]){mesh(cyl(.3,.22,.5,10),MC(0xb5653a),x,H+.25,z,g);mesh(new T.IcosahedronGeometry(.42,1),mat.leaf2,x,H+.8,z,g);}pop(g);},
- lanterns:()=>{const g=sceneGroup();const L=(x,y,z)=>{mesh(cyl(.03,.03,.6,4),mat.dark,x,y+.3,z,g);mesh(bx(.22,.3,.22),mat.glow,x,y-.1,z,g);};for(const z of [6.5,8.5,10.5])for(const x of [-1.2,1.2])L(x,rampY(z)+1.3,z);for(const [x,z] of [[-5,5],[5,5],[-5,-5],[5,-5]])L(x,H+1.3,z);pop(g);},
- flowers:()=>{const g=sceneGroup();const cs=[0xe63946,0xffd23f,0xf15bb5,0xffffff,0x9b5de5];for(let i=0;i<80;i++){const side=i%2?1:-1,x=side*(2.1+Math.random()*1.4),z=19+Math.random()*16;mesh(new T.SphereGeometry(.12,6,4),MC(cs[i%5]),x,.15,z,g);}pop(g);},
+ lanterns:()=>{const g=sceneGroup();const L=(x,y,z)=>{mesh(cyl(.03,.03,.6,4),mat.dark,x,y+.3,z,g);const lg=new T.Group();g.add(lg);withModel('lantern',lg,fb=>mesh(bx(.22,.3,.22),mat.glow,x,y-.1,z,fb),lg=>{placeModel('lantern',lg,x,y-.3,z,.42);mesh(G.sph(.06,8,6),mat.glow,x,y-.12,z,lg).castShadow=false;});};for(const z of [6.5,8.5,10.5])for(const x of [-1.2,1.2])L(x,rampY(z)+1.3,z);for(const [x,z] of [[-5,5],[5,5],[-5,-5],[5,-5]])L(x,H+1.3,z);pop(g);},
+ flowers:()=>{const g=sceneGroup();const cs=[0xe63946,0xffd23f,0xf15bb5,0xffffff,0x9b5de5],F=[];for(let i=0;i<80;i++){const side=i%2?1:-1;F.push([side*(2.1+Math.random()*1.4),19+Math.random()*16]);}
+  withModel('sorrel',g,fb=>F.forEach(([x,z],i)=>mesh(new T.SphereGeometry(.12,6,4),MC(cs[i%5]),x,.15,z,fb)),g=>instModel('sorrel',F.map(([x,z],i)=>({x,z,w:.5+Math.random()*.3,hmax:.4,ry:i,v:i})),{parent:g,shadow:false}));pop(g);},
  lights:()=>{const g=sceneGroup();const sm=new T.SphereGeometry(.07,6,4);for(const [ex,ez] of [[-5,5],[5,5],[-14,0],[14,0],[0,-14]]){for(let i=1;i<14;i++){const t=i/14,y=H+4.5*(1-t)+2*t-Math.sin(t*Math.PI)*.9;const b=new T.Mesh(sm,mat.glow);b.position.set(ex*t,y,ez*t);g.add(b);}}pop(g);},
  hammock:()=>{const g=sceneGroup();for(const z of [28,32])mesh(cyl(.18,.22,3,8),mat.stem,-9,1.5,z,g);mesh(bx(.9,.08,3.6),MC(0xd9534f),-9,.9,30,g);for(let i=0;i<5;i++)mesh(bx(.92,.02,.1),mat.white,-9,.95,28.6+i*.7,g);pop(g);},
- fire:()=>{const g=sceneGroup();const x=-5,z=22;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;mesh(new T.IcosahedronGeometry(.22,0),MC(0x888888),x+Math.cos(a)*.7,.12,z+Math.sin(a)*.7,g);}mesh(new T.ConeGeometry(.35,.8,6),mat.glow,x,.4,z,g);for(const [dx,dz,r] of [[0,-2.2,0],[2.2,0,Math.PI/2],[-2.2,0,Math.PI/2]]){const b=mesh(cyl(.25,.25,2,8),mat.stem,x+dx,.25,z+dz,g);b.rotation.z=Math.PI/2;b.rotation.y=r;}pop(g);},
+ fire:()=>{const g=sceneGroup();const x=-5,z=22;withModel('firepit',g,fb=>{for(let i=0;i<8;i++){const a=i/8*Math.PI*2;mesh(new T.IcosahedronGeometry(.22,0),MC(0x888888),x+Math.cos(a)*.7,.12,z+Math.sin(a)*.7,fb);}},g=>{const m=placeModel('firepit',g,x,0,z,.45);const k=1.7/Math.max(AS.size.firepit.x,AS.size.firepit.z)/m.scale.x;if(k<1)m.scale.multiplyScalar(k);});mesh(new T.ConeGeometry(.35,.8,6),mat.glow,x,.4,z,g);for(const [dx,dz,r] of [[0,-2.2,0],[2.2,0,Math.PI/2],[-2.2,0,Math.PI/2]]){const b=mesh(cyl(.25,.25,2,8),mat.stem,x+dx,.25,z+dz,g);b.rotation.z=Math.PI/2;b.rotation.y=r;}pop(g);},
  birdhouse:()=>{const g=sceneGroup();mesh(cyl(.05,.05,2,6),mat.dark,3.2,1,28,g);mesh(bx(.4,.4,.4),MC(0xc98d4f),3.2,2.1,28,g);mesh(new T.ConeGeometry(.35,.3,4),MC(0x7a3b2a),3.2,2.45,28,g).rotation.y=Math.PI/4;pop(g);},
- gnomes:()=>{const g=sceneGroup();for(const [x,z] of [[6,31],[7.5,33.5],[10,31.5],[-13,19],[-11.5,27]]){mesh(cyl(.12,.15,.3,8),MC(0x3f6f9a),x,.15,z,g);mesh(new T.SphereGeometry(.1,8,6),MC(0xffdbac),x,.38,z,g);mesh(new T.ConeGeometry(.12,.3,8),MC(0xc0392b),x,.6,z,g);mesh(new T.SphereGeometry(.09,8,6),mat.white,x,.32,z+.08,g);}pop(g);},
+ gnomes:()=>{const g=sceneGroup(),P5=[[6,31],[7.5,33.5],[10,31.5],[-13,19],[-11.5,27]];withModel('gnome',g,fb=>{for(const [x,z] of P5){const g=fb;mesh(cyl(.12,.15,.3,8),MC(0x3f6f9a),x,.15,z,g);mesh(new T.SphereGeometry(.1,8,6),MC(0xffdbac),x,.38,z,g);mesh(new T.ConeGeometry(.12,.3,8),MC(0xc0392b),x,.6,z,g);mesh(new T.SphereGeometry(.09,8,6),mat.white,x,.32,z+.08,g);}},g=>{for(const [x,z] of P5)placeModel('gnome',g,x,0,z,.75,Math.atan2(-x,40-z));});pop(g);},
  pond:()=>{const g=sceneGroup();const w=flat(mesh(new T.CircleGeometry(2.6,24),mat.water,8.5,.04,32.5,g));for(let i=0;i<10;i++){const a=i/10*Math.PI*2;mesh(new T.DodecahedronGeometry(.3,0),mat.stone,8.5+Math.cos(a)*2.7,.1,32.5+Math.sin(a)*2.7,g);}for(let i=0;i<5;i++)flat(mesh(new T.CircleGeometry(.25,10),MC(0x3d8a3a),8.5+rnd(-1.5,1.5),.06,32.5+rnd(-1.5,1.5),g));mesh(new T.SphereGeometry(.08,6,4),MC(0xf3a6c8),8,.12,32,g);addBlock(6,11,30,35,0);pop(g);},
  torches:()=>{const g=sceneGroup();for(let z=14;z<=40;z+=4.5)for(const x of [-2.1,2.1]){mesh(cyl(.04,.05,1.3,6),mat.dark,x,.65,z,g);mesh(new T.ConeGeometry(.09,.25,6),mat.glow,x,1.4,z,g);}pop(g);},
  flags:()=>{const g=sceneGroup();const cs=[0xe63946,0xffd23f,0x2a9d8f,0x9b5de5];for(const x of [-1.15,1.15])for(let i=0;i<14;i++){const z=RZ0+.3+i*.52,f=mesh(new T.ConeGeometry(.12,.25,3),MC(cs[i%4]),x,rampY(z)+1.6,z,g);f.rotation.x=Math.PI;}pop(g);},
