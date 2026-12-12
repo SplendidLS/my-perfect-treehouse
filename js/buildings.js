@@ -70,6 +70,7 @@ function buildRoom(r){const Y=r.y,g=sceneGroup(Y===U),th=.14,front=r.s?r.z0:r.z1
  dg.visible=false;roomG[r.id]=g;r.state='free';furnish(r);if(S.shop.flowerbox)flowerBox(r);pop(g);}
 function furnish(r){const old=roomG[r.id].getObjectByName('furn');if(old)roomG[r.id].remove(old);const g=new T.Group();g.name='furn';roomG[r.id].add(g);
  const Y=r.y,t=S.tier[r.id]||1,dir=r.s?1:-1,bz=r.bed.z,bw=r.suite?2.3:t===1?1.05:t===2?1.65:1.85,cx=r.cx;
+ if(furnReady()){realFurnish(r,g,Y,t,dir,bz,bw,cx);return;}
  mesh(bx(bw+.12,.35,2.1),r.suite?MC(0x7a4a2a):mat.wood,cx,Y+.25,bz,g);mesh(bx(bw,.18,1.95),mat.white,cx,Y+.5,bz,g);
  mesh(bx(bw,.06,1.3),MC(r.suite?0x7a1f6a:[0x5b8c5a,0x3f6f9a,0x9b3d4a][t-1]),cx,Y+.6,bz-dir*.3,g);
  for(let i=0;i<(t===1&&!r.suite?1:2);i++)mesh(bx(t===1&&!r.suite?.7:.65,.14,.35),mat.cream,cx+(t===1&&!r.suite?0:(i?.42:-.42)),Y+.66,bz+dir*.75,g);
@@ -85,6 +86,19 @@ function furnish(r){const old=roomG[r.id].getObjectByName('furn');if(old)roomG[r
   mesh(bx(.6,1.5,.9),mat.wood,r.x0+.45,Y+.75,bz,g);}
  if(r.suite){mesh(bx(1.2,.03,3.2),MC(0xb3202a),cx,Y+.03,bz-dir*2.2,g).castShadow=false;const cr=new T.Group();cr.position.set(cx,Y+1.25,bz+dir*1.1);g.add(cr);mesh(cyl(.25,.25,.15,12,1),mat.gold,0,0,0,cr);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(new T.ConeGeometry(.06,.18,4),mat.gold,Math.cos(a)*.22,.15,Math.sin(a)*.22,cr);}
   if(t>=3){mesh(bx(.9,1.3,.7),MC(0xc9a227),r.x0+1,Y+.65,bz-dir*1.5,g);mesh(cyl(.4,.1,.5,8),mat.glow,cx,Y+2.6,bz-dir*1.6,g);}}}
+// Zimmer mit echten Möbeln (Poly Haven). Kopfteile der Modelle zeigen nach -z, Vorderseiten nach +z.
+const FURN=['bed1','bed3','nstand2','oillamp','plant','armchair','cabinet','mirror','gcab','chand'];
+const furnReady=()=>FURN.every(k=>AS.models[k]);
+whenModels(FURN,()=>{for(const r of ROOMS)if(roomG[r.id])furnish(r);});
+function realFurnish(r,g,Y,t,dir,bz,bw,cx){const PI=Math.PI,head=dir>0?PI:0,lux=t>=3||r.suite;
+ if(t===1&&!r.suite)placeFit('bed1',g,cx,Y,bz,{w:1.2,d:2.15,ry:PI/2});else placeFit('bed3',g,cx,Y,bz,{w:bw+.15,d:2.3,ry:head});
+ const ns=x=>{placeFit('nstand2',g,x,Y,bz+dir*.75,{h:.55,ry:head});placeFit('oillamp',g,x,Y+.55,bz+dir*.75,{h:.42});mesh(G.sph(.05,8,6),mat.glow,x,Y+.78,bz+dir*.75,g).castShadow=false;};
+ ns(cx+bw/2+.4);if(t>=2||r.suite)ns(cx-bw/2-.4);
+ mesh(bx(t===1?1.4:2.2,.015,1.1),MC([0xc9a36a,0xb85c38,0x6a4a8a][t-1]),cx,Y+.03,bz-dir*1.6,g).castShadow=false;
+ if(t>=2){placeFit('plant',g,r.x0+.45,Y,(r.z0+r.z1)/2-dir*.6,{h:.55});placeFit('mirror',g,r.x1-.12,Y+.7,bz,{h:.85,ry:-PI/2});}
+ if(lux){placeFit('armchair',g,r.x1-.6,Y,bz-dir*1.9,{h:.95,ry:-PI/2});placeFit(r.suite?'gcab':'cabinet',g,r.x0+.4,Y,r.suite?bz-dir*1.5:bz,{h:r.suite?1.7:1.15,d:1.1,ry:PI/2});}
+ if(r.suite){mesh(bx(1.2,.03,3.2),MC(0xb3202a),cx,Y+.03,bz-dir*2.2,g).castShadow=false;const cr=new T.Group();cr.position.set(cx,Y+1.55,bz+dir*1.15);g.add(cr);mesh(cyl(.25,.25,.15,12,1),mat.gold,0,0,0,cr);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(new T.ConeGeometry(.06,.18,4),mat.gold,Math.cos(a)*.22,.15,Math.sin(a)*.22,cr);}
+  if(t>=3){const c=placeFit('chand',g,cx,Y+2.05,bz-dir*1.6,{h:.75});mesh(G.sph(.12,8,6),mat.glow,cx,Y+2.3,bz-dir*1.6,g).castShadow=false;}}}
 function setDirty(r,d){r.state=d?'dirty':'free';r.cp=0;if(r.dirtyG)r.dirtyG.visible=d;}
 const rateMult=()=>.7+.1*S.rating;
 const roomPrice=r=>Math.round(r.base*[1,1.75,3][(S.tier[r.id]||1)-1]*amb()*rateMult());
@@ -125,13 +139,15 @@ function kitchenExtras(){const g=kitchen.extra;if(!g)return;while(g.children.len
 function drawKitchen(){const sh=JSON.stringify(kitchen.stock);if(sh!==kitchen.sh){kitchen.sh=sh;const g=kitchen.g;while(g.children.length)g.remove(g.children[0]);let i=0;
   for(const d of dishList())for(let k=0;k<Math.min(2,kitchen.stock[d]);k++){const f=itemMesh(d);f.position.set(-.1+(i%8)*.5,H+1.05+Math.floor(i/8)*.2,-13.2);g.add(f);i++;}}
  const pk=S.pantry*1000+S.meat;if(pk!==kitchen.psh){kitchen.psh=pk;const g=kitchen.pantryG;while(g.children.length)g.remove(g.children[0]);for(let i=0;i<Math.min(8,S.pantry);i++){const v=itemMesh('veg');v.position.set(-4.3+(i%4)*.27,H+.72+Math.floor(i/4)*.12,-13.55);g.add(v);}for(let i=0;i<Math.min(8,S.meat);i++){const v=itemMesh('meat');v.position.set(-4.3+(i%4)*.27,H+.72+Math.floor(i/4)*.14,-13.2);g.add(v);}}}
-function buildTable(t){const g=sceneGroup();mesh(cyl(.75,.75,.08,20),mat.wood,t.x,H+.78,t.z,g);mesh(cyl(.08,.12,.75,8),mat.dark,t.x,H+.38,t.z,g);
- for(const dz of [.95,-.95]){mesh(cyl(.25,.25,.08,12),mat.red,t.x,H+.48,t.z+dz,g);mesh(cyl(.05,.05,.45,6),mat.dark,t.x,H+.22,t.z+dz,g);}
+function buildTable(t){const g=sceneGroup();
+ withModel('rtable',g,fb=>{mesh(cyl(.75,.75,.08,20),mat.wood,t.x,H+.78,t.z,fb);mesh(cyl(.08,.12,.75,8),mat.dark,t.x,H+.38,t.z,fb);
+ for(const dz of [.95,-.95]){mesh(cyl(.25,.25,.08,12),mat.red,t.x,H+.48,t.z+dz,fb);mesh(cyl(.05,.05,.45,6),mat.dark,t.x,H+.22,t.z+dz,fb);}},
+ g=>whenModel('chair',()=>{placeFit('rtable',g,t.x,H,t.z,{w:1.5,h:.82});for(const dz of [.95,-.95])placeFit('chair',g,t.x,H,t.z+dz*1.05,{h:.95,ry:dz>0?Math.PI:0});restaurantDeco();}));
  t.pile=mkPile(t.x+.35,H+.85,t.z-.2);t.foodG=new T.Group();t.foodG.position.set(t.x,H+.83,t.z+.25);g.add(t.foodG);t.built=true;pop(g);restaurantDeco();}
 let restG=null;
 function restaurantDeco(){if(!B('north'))return;if(restG)scene.remove(restG);restG=sceneGroup();const g=restG,t=rtier();
  for(const tb of TABLES){if(!tb.built)continue;
-  if(t>=2){mesh(cyl(.8,.8,.3,24,1),MC(t>=4?0xfbf7ee:0xf4efe4),tb.x,H+.67,tb.z,g);for(const dz of [.95,-.95]){const b=mesh(bx(.5,.55,.07),MC(t>=4?0x5a2236:0x6b4a2c),tb.x,H+.8,tb.z+dz+Math.sign(dz)*.24,g);}}
+  if(t>=2){mesh(cyl(.8,.8,.3,24,1),MC(t>=4?0xfbf7ee:0xf4efe4),tb.x,H+.67,tb.z,g);if(!AS.models.chair)for(const dz of [.95,-.95]){const b=mesh(bx(.5,.55,.07),MC(t>=4?0x5a2236:0x6b4a2c),tb.x,H+.8,tb.z+dz+Math.sign(dz)*.24,g);}}
   if(t>=3){mesh(cyl(.03,.03,.16,8),mat.white,tb.x-.25,H+.9,tb.z-.15,g);mesh(G.sph(.035,6,4),mat.glow,tb.x-.25,H+1,tb.z-.15,g);mesh(cyl(.05,.04,.14,8),M(0xbfe3f0,{transparent:true,opacity:.6}),tb.x+.25,H+.89,tb.z-.25,g);for(let i=0;i<3;i++)mesh(G.sph(.04,6,4),MC([0xe63946,0xf7d1dc,0xffffff][i]),tb.x+.25+(i-1)*.03,H+1.01,tb.z-.25,g);}
   if(t>=4){for(const dz of [.45,-.45]){mesh(cyl(.17,.17,.01,16),mat.gold,tb.x,H+.83,tb.z+dz,g);mesh(cyl(.025,.03,.14,8),M(0xe8f4f8,{transparent:true,opacity:.55,roughness:.1}),tb.x+.22,H+.9,tb.z+dz,g);}}}
  if(t>=2){for(const [x,z] of [[-4.6,-5.4],[4.6,-5.4],[-4.6,-13.6],[4.6,-13.6]]){mesh(cyl(.05,.06,2.2,8),mat.dark,x,H+1.1,z,g);mesh(bx(.28,.38,.28),mat.glow,x,H+2.3,z,g);}}
@@ -246,7 +262,8 @@ const DECO={
  flags:()=>{const g=sceneGroup();const cs=[0xe63946,0xffd23f,0x2a9d8f,0x9b5de5];for(const x of [-1.15,1.15])for(let i=0;i<14;i++){const z=RZ0+.3+i*.52,f=mesh(new T.ConeGeometry(.12,.25,3),MC(cs[i%4]),x,rampY(z)+1.6,z,g);f.rotation.x=Math.PI;}pop(g);},
  lampions:()=>{const g=sceneGroup();const cs=[0xff8a3d,0xf15bb5,0xffd23f];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const b=mesh(new T.SphereGeometry(.22,10,8),M(cs[i%3],{emissive:cs[i%3],emissiveIntensity:.6}),Math.cos(a)*3.6,H+3+Math.sin(i)*.3,Math.sin(a)*3.6,g);b.scale.y=1.2;}pop(g);},
  flowerbox:()=>{ROOMS.forEach(r=>{if(B(r.id))flowerBox(r);});},
- seat1:()=>{const g=sceneGroup();const x=4.1,z=-4.2;mesh(bx(1.6,.4,.7),MC(0x2a9d8f),x-.1,H+.25,z-.3,g);mesh(bx(1.6,.5,.2),MC(0x2a9d8f),x-.1,H+.6,z-.6,g);mesh(cyl(.35,.35,.05,14),mat.wood,x-.1,H+.4,z+.5,g);pop(g);},
+ seat1:()=>{const g=sceneGroup();const x=4.1,z=-4.2;withModel('sofa',g,fb=>{mesh(bx(1.6,.4,.7),MC(0x2a9d8f),x-.1,H+.25,z-.3,fb);mesh(bx(1.6,.5,.2),MC(0x2a9d8f),x-.1,H+.6,z-.6,fb);mesh(cyl(.35,.35,.05,14),mat.wood,x-.1,H+.4,z+.5,fb);},
+  g=>whenModels(['stool','plant'],()=>{placeFit('sofa',g,x-.1,H,z-.35,{w:1.7});placeFit('stool',g,x-.1,H,z+.5,{h:.45});placeFit('plant',g,x-.1,H+.45,z+.5,{h:.3});}));pop(g);},
  seat2:()=>{const g=sceneGroup();for(const z of [36,39]){mesh(bx(.5,.08,1.8),mat.wood,-2.8,.45,z,g);mesh(bx(.08,.5,1.8),mat.wood,-3.05,.7,z,g);for(const dz of [-.7,.7])mesh(bx(.4,.45,.1),mat.dark,-2.8,.22,z+dz,g);}pop(g);},
  seat3:()=>{const g=sceneGroup();for(const [x,c] of [[-22,0xf15bb5],[-21.2,0xffd23f],[-21.6,0x00a6d6]]){const b=mesh(new T.SphereGeometry(.45,12,8),MC(c),x,.3,16.2+(x+21.6)*1.5,g);b.scale.y=.6;}pop(g);},
  seat4:()=>{const g=sceneGroup(true);const x=6.8,z=-4;mesh(cyl(.02,.02,2.4,4),mat.dark,x,U+2.4,z,g);const b=mesh(new T.SphereGeometry(.55,14,10,0,Math.PI*2,0,Math.PI*.65),MC(0xe9d8b5),x,U+1,z,g);b.rotation.x=Math.PI;b.material.side=T.DoubleSide;mesh(cyl(.4,.4,.15,12),MC(0xc0463a),x,U+.75,z,g);pop(g);},

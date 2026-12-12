@@ -20,6 +20,20 @@ Alle Texturen, Himmel und 3D-Modelle stammen von [Poly Haven](https://polyhaven.
 | rocks | [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | Kless Gyzen |
 | stone | [Stone 01](https://polyhaven.com/a/stone_01) | Dario Barresi, Rico Cilliers |
 | branches | [Dry Branches Medium 01](https://polyhaven.com/a/dry_branches_medium_01) | Rico Cilliers |
+| bed1 | [Vintage Day Bed](https://polyhaven.com/a/vintage_day_bed) | Aron Łyczek |
+| bed3 | [Gothic Bed 01](https://polyhaven.com/a/GothicBed_01) | Kirill Sannikov |
+| nstand2 | [Painted Wooden Nightstand](https://polyhaven.com/a/painted_wooden_nightstand) | Kirill Sannikov |
+| armchair | [Arm Chair 01](https://polyhaven.com/a/ArmChair_01) | Kirill Sannikov |
+| sofa | [Sofa 01](https://polyhaven.com/a/Sofa_01) | Kirill Sannikov |
+| cabinet | [Painted Wooden Cabinet](https://polyhaven.com/a/painted_wooden_cabinet) | Kirill Sannikov |
+| gcab | [Gothic Cabinet 01](https://polyhaven.com/a/GothicCabinet_01) | Kirill Sannikov |
+| plant | [Potted Plant 04](https://polyhaven.com/a/potted_plant_04) | James Ray Cock |
+| oillamp | [Vintage Oil Lamp](https://polyhaven.com/a/vintage_oil_lamp) | Monsta3D |
+| mirror | [Ornate Mirror 01](https://polyhaven.com/a/ornate_mirror_01) | James Ray Cock |
+| rtable | [Round Wooden Table 01](https://polyhaven.com/a/round_wooden_table_01) | Ulan Cabanilla |
+| chair | [Painted Wooden Chair 01](https://polyhaven.com/a/painted_wooden_chair_01) | Kuutti Siitonen |
+| stool | [Painted Wooden Stool](https://polyhaven.com/a/painted_wooden_stool) | Kirill Sannikov |
+| chand | [Lantern Chandelier 01](https://polyhaven.com/a/lantern_chandelier_01) | Kirill Sannikov |
 | stump | [Tree Stump 01](https://polyhaven.com/a/tree_stump_01) | Rob Tuytel |
 | log | [Dead Tree Trunk](https://polyhaven.com/a/dead_tree_trunk) | Rob Tuytel |
 | gnome | [Garden Gnome](https://polyhaven.com/a/garden_gnome) | Bhargav Kubal |

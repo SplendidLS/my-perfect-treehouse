@@ -3,7 +3,7 @@
 // Das Spiel startet sofort mit der eingebauten Grafik. Die Assets laden im Hintergrund
 // und werden eingetauscht, sobald sie da sind. Fehlt ein Asset (offline, file://),
 // bleibt einfach die eingebaute Grafik stehen.
-const ASSET_V=2;
+const ASSET_V=3;
 const AS={idx:null,tex:{},models:{},size:{},vars:{},wait:{},texWait:{},total:0,done:0,failed:0};
 const assetUrl=p=>'assets/'+p+'?v='+ASSET_V;
 const MAX_ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy());
@@ -19,6 +19,9 @@ function whenTex(k,fn){if(AS.tex[k])fn(AS.tex[k]);else(AS.texWait[k]=AS.texWait[
 // Kopie eines Modells, auf Höhe h (Meter) skaliert, Unterkante auf y
 function modelClone(k,h){const src=AS.models[k],c=src.clone(true);const s=h?h/AS.size[k].y:1;c.scale.setScalar(s);c.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return c;}
 function placeModel(k,parent,x,y,z,h,ry){const c=modelClone(k,h);c.position.set(x,y,z);c.rotation.y=ry||0;(parent||scene).add(c);return c;}
+// Modell gleichmäßig so skalieren, dass es in Breite w (x), Tiefe d (z) und Höhe h passt. ry dreht um die Hochachse.
+function placeFit(k,parent,x,y,z,o){const sz=AS.size[k],c=modelClone(k),q=Math.abs(Math.sin(o.ry||0))>.7;const sx=q?sz.z:sz.x,sd=q?sz.x:sz.z;
+ let s=Math.min(o.w?o.w/sx:1e9,o.d?o.d/sd:1e9,o.h?o.h/sz.y:1e9);if(s===1e9)s=1;c.scale.setScalar(s);c.position.set(x,y,z);c.rotation.y=o.ry||0;(parent||scene).add(c);return c;}
 // Ersatzgrafik gegen Modell tauschen: build(g) baut die eingebaute Grafik in eine eigene Gruppe,
 // real(g) setzt das Modell ein. Beide hängen an parent.
 function withModel(k,parent,build,real){const fb=new T.Group();parent.add(fb);

@@ -97,6 +97,48 @@
   "fir2": {
    "f": "models/fir2.glb",
    "tree": true
+  },
+  "bed1": {
+   "f": "models/bed1.glb"
+  },
+  "bed3": {
+   "f": "models/bed3.glb"
+  },
+  "nstand2": {
+   "f": "models/nstand2.glb"
+  },
+  "armchair": {
+   "f": "models/armchair.glb"
+  },
+  "sofa": {
+   "f": "models/sofa.glb"
+  },
+  "cabinet": {
+   "f": "models/cabinet.glb"
+  },
+  "gcab": {
+   "f": "models/gcab.glb"
+  },
+  "plant": {
+   "f": "models/plant.glb"
+  },
+  "oillamp": {
+   "f": "models/oillamp.glb"
+  },
+  "mirror": {
+   "f": "models/mirror.glb"
+  },
+  "rtable": {
+   "f": "models/rtable.glb"
+  },
+  "chair": {
+   "f": "models/chair.glb"
+  },
+  "stool": {
+   "f": "models/stool.glb"
+  },
+  "chand": {
+   "f": "models/chand.glb"
   }
  }
 }
