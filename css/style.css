@@ -26,7 +26,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#a8d4ec;font-family:Nu
 #hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(45,28,12,.88);color:#fff;padding:10px 18px;border-radius:14px;font-size:15px;font-weight:700;line-height:1.35;max-width:min(560px,66vw);text-align:center;pointer-events:none}
 #shopBtn{position:fixed;right:12px;bottom:16px;border:0;border-radius:18px;padding:12px 16px;background:#f2b33d;color:#3b2a14;font:900 16px Nunito,system-ui;box-shadow:0 3px 8px rgba(0,0,0,.3);cursor:pointer}
 .tb{position:fixed;top:10px;border:0;border-radius:16px;padding:7px 12px;background:rgba(255,250,240,.9);font:700 13px Nunito,system-ui;color:#3b2a14;cursor:pointer;min-height:34px}
-#reset{right:10px}#snd{right:122px}
+#reset{right:10px}#snd{right:122px}#cheat{right:10px;top:52px;background:rgba(242,179,61,.95)}#cheat[hidden]{display:none}#lvpill{pointer-events:auto;cursor:default;user-select:none;-webkit-user-select:none}
 #panel{position:fixed;right:12px;top:58px;bottom:76px;width:min(380px,calc(100vw - 24px));background:#fffaf0;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;color:#3b2a14;z-index:5}
 #panel[hidden]{display:none}
 .ph{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#7a4e26;color:#fff;font-weight:900;font-size:18px}
@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#a8d4ec;font-family:Nu
 #joy{position:fixed;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);transform:translate(-50%,-50%);pointer-events:none;display:none}
 #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.7)}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#2f5a2a;color:#fff;font-weight:900;font-size:20px;text-align:center;padding:20px;z-index:9}
-@media(max-width:700px){.pill{font-size:13px;padding:4px 9px}.bar{width:50px}#hud{right:10px;top:50px}#hint{font-size:13px;bottom:74px;max-width:92vw}#goals{top:96px;font-size:12px;max-width:200px}#chal{top:auto;bottom:140px;width:86vw}}
+@media(max-width:700px){.pill{font-size:13px;padding:4px 9px}.bar{width:50px}#hud{right:10px;top:50px}#hint{font-size:13px;bottom:74px;max-width:92vw}#goals{top:96px;font-size:12px;max-width:200px}#chal{top:auto;bottom:140px;width:86vw}#cheat{top:10px;right:232px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .nm{font-size:11px;font-weight:800;color:#fff;background:rgba(45,28,12,.55);padding:1px 7px;border-radius:9px;text-shadow:none}
 .it input.nm-in{width:110px;font:800 14px Nunito,system-ui;padding:8px 9px;border:2px solid #e0cfae;border-radius:10px;color:#3b2a14;background:#fff}

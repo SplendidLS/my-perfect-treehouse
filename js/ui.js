@@ -103,7 +103,7 @@ function load(){let d=null;try{d=migrate(JSON.parse(localStorage.getItem(KEY)));
  S.money=d.m;S.lv=d.lv||1;S.paid=d.p||{};S.tier=d.t||{};S.shop=d.s||{};S.rating=d.r||4;Object.assign(S.stats,d.st||{});S.gb=d.gb||{};S.pantry=d.pa||0;S.meat=d.me||0;S.queenOK=!!d.q;
  for(const s of SPOTS)if((d.b||[]).includes(s.id))complete(s,true);
  for(const k in DECO)if(S.shop[k])DECO[k]();for(const r of STAFF_IDS)if(S.shop[r])hire(r);kitchenExtras();restaurantDeco();for(const k of POOL_EXTRAS)if(S.shop[k]&&B('pool'))buildPoolExtra(k);if(S.shop.spear)equipSpear();
- if(S.lv>=6&&!S.queenOK)later(5,()=>startChal(queenChal(900)));}
+ if(S.lv>=6&&!S.queenOK)later(5,()=>{if(!S.queenOK)startChal(queenChal(900));});}
 $('reset').onclick=function(){if(this.dataset.c){try{localStorage.removeItem(KEY);}catch(e){}location.reload();}else{this.dataset.c=1;this.textContent='Wirklich? Nochmal';setTimeout(()=>{delete this.dataset.c;this.textContent='Neu starten';},3000);}};
 
 // ======================================================= Level & Ziele
@@ -120,7 +120,23 @@ function levelDone(){const sp=SPOTS.filter(s=>s.lv===S.lv);return sp.every(s=>B(
 function levelUp(){S.lv++;S.gb=Object.assign({},S.stats);const bonus=S.lv>=4?150*S.lv:0;S.money+=bonus;
  const news={2:'Neu: Parkplatz, Toilettenhaus, Ostflügel und mehr Zimmer.',3:'Neu: Restaurant-Terrasse, Küche, Tische und Luxuszimmer.',4:'Neu: Gemüsegarten, Kiosk, Tisch 4 und Salatbar im Shop.',5:'Neu: Pool, Streichelzoo, Permakultur und Suppentopf.',6:'Neu: Kronen-Etage mit Turmzimmern, Modegeschäft und Königssuite.',7:'Neu: Pizzaofen, mehr Personal und Deko.'}[S.lv]||'Neue Ziele warten. Dein Hotel wird zur Legende!';
  banner(`Level ${S.lv}: ${lvName(S.lv)}`,news+(bonus?` Bonus: +${fmt(bonus)} €`:''));sfx('level');
- if(S.lv===6&&!S.queenOK)later(6,()=>startChal(queenChal(900)));save();}
+ if(S.lv===6&&!S.queenOK)later(6,()=>{if(!S.queenOK)startChal(queenChal(900));});save();}
+// ======================================================= Cheat: Sprung zum nächsten Level
+// Einschalten: fünfmal schnell auf die Level-Anzeige tippen oder ?cheat an die Adresse hängen. Gleiches Antippen schaltet ihn wieder aus.
+const CHEAT_KEY='mpt_cheat';
+function cheatOn(){try{return localStorage.getItem(CHEAT_KEY)==='1';}catch(e){return false;}}
+function cheatShow(){$('cheat').hidden=!cheatOn();}
+function cheatSet(v){try{if(v)localStorage.setItem(CHEAT_KEY,'1');else localStorage.removeItem(CHEAT_KEY);}catch(e){}cheatShow();}
+function cheatLevel(){
+ // alle Bauplätze bis zum aktuellen Level fertigstellen, in der Reihenfolge ihrer Voraussetzungen
+ for(let n=0;n<200;n++){const s=SPOTS.find(visibleSpot);if(!s)break;complete(s,true);}
+ if(S.lv===6){S.queenOK=true;if(CHAL&&CHAL.queen){CHAL=null;zoneMesh.visible=false;}}
+ levelUp();sfx('build');}
+if(/[?&]cheat\b/.test(location.search))cheatSet(true);
+$('cheat').onclick=e=>{e.stopPropagation();cheatLevel();};
+{let taps=[];$('lvpill').addEventListener('pointerdown',e=>{e.stopPropagation();const t=performance.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];cheatSet(!cheatOn());banner('Cheat '+(cheatOn()?'an':'aus'),cheatOn()?'Mit ⏭ springst du zum nächsten Level.':'Der Level-Sprung ist ausgeblendet.');}});}
+cheatShow();
+
 function drawGoals(){const gl=goals(S.lv),e=$('goals');if(!gl.length&&S.lv<=3){const sp=SPOTS.filter(s=>s.lv===S.lv);const html=`<b>Level ${S.lv}: ${lvName(S.lv)}</b><div><span>Bauplätze</span><span>${sp.filter(s=>B(s.id)).length}/${sp.length}</span></div>`;if(e._h!==html){e._h=html;e.innerHTML=html;}e.hidden=false;return;}
  const sp=SPOTS.filter(s=>s.lv===S.lv);let html=`<b>Level ${S.lv}: ${lvName(S.lv)}</b>`;if(sp.length)html+=`<div class="${sp.every(s=>B(s.id))?'ok':''}"><span>Bauplätze</span><span>${sp.filter(s=>B(s.id)).length}/${sp.length}</span></div>`;
  for(const g of gl){const p=gprog(g);const hv=g.k==='rating'?p.have.toFixed(1).replace('.',','):fmt(Math.max(0,p.have));const nd=g.k==='rating'?g.n.toFixed(1).replace('.',','):fmt(g.n);html+=`<div class="${p.ok?'ok':''}"><span>${p.ok?'✓ ':''}${g.l}</span><span>${g.k==='queen'?(p.ok?'erledigt':'offen'):hv+'/'+nd}</span></div>`;}
