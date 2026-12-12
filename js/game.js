@@ -70,7 +70,7 @@ function update(dt){
  queue.forEach((g,i)=>{g.qt+=dt;const q=qpos(i);if(!g.route.length&&g.pos.distanceTo(q)>.05)go(g,[q]);if(g.qt>45&&!g.route.length)leaveAngry(g,'Wie lange dauert das denn?! Ich gehe!');});
  for(const g of guests)moveAgent(g,dt);
  for(let i=guests.length-1;i>=0;i--)if(guests[i].dead)guests.splice(i,1);
- updCars(dt);updStaff(dt);updZoo(dt);updChal(dt);updForest(dt);
+ updCars(dt);updStaff(dt);updZoo(dt);updChal(dt);updIncome(dt);updForest(dt);
  // Sprüche
  talkT-=dt;if(talkT<=0){talkT=rnd(12,22);const who=staff.concat(sellers).filter(a=>!a.say&&a.mesh.visible);if(who.length){const a=pick(who);const k=STAFF[a.role]?STAFF[a.role].say:a.role;if(SAY[k])say(a,pick(SAY[k]));}}
  birdT-=dt;if(birdT<=0){birdT=rnd(4,10);sfx('bird');}

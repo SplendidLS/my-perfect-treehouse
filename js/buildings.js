@@ -72,10 +72,10 @@ function furnish(r){const old=roomG[r.id].getObjectByName('furn');if(old)roomG[r
  const Y=r.y,t=S.tier[r.id]||1,dir=r.s?1:-1,bz=r.bed.z,bw=r.suite?2.3:t===1?1.05:t===2?1.65:1.85,cx=r.cx;
  if(furnReady()){realFurnish(r,g,Y,t,dir,bz,bw,cx);return;}
  mesh(bx(bw+.12,.35,2.1),r.suite?MC(0x7a4a2a):mat.wood,cx,Y+.25,bz,g);mesh(bx(bw,.18,1.95),mat.white,cx,Y+.5,bz,g);
- mesh(bx(bw,.06,1.3),MC(r.suite?0x7a1f6a:[0x5b8c5a,0x3f6f9a,0x9b3d4a][t-1]),cx,Y+.6,bz-dir*.3,g);
+ mesh(bx(bw,.06,1.3),MC(r.suite?0x7a1f6a:[0x5b8c5a,0x3f6f9a,0x9b3d4a,0x2f5e7a,0xb08a2a][t-1]),cx,Y+.6,bz-dir*.3,g);
  for(let i=0;i<(t===1&&!r.suite?1:2);i++)mesh(bx(t===1&&!r.suite?.7:.65,.14,.35),mat.cream,cx+(t===1&&!r.suite?0:(i?.42:-.42)),Y+.66,bz+dir*.75,g);
  mesh(bx(bw+.12,.8,.12),mat.dark,cx,Y+.6,bz+dir*1.05,g);
- mesh(bx(t===1?1.4:2.2,.015,1.1),MC([0xc9a36a,0xb85c38,0x6a4a8a][t-1]),cx,Y+.03,bz-dir*1.6,g).castShadow=false;
+ mesh(bx(t===1?1.4:2.2,.015,1.1),MC([0xc9a36a,0xb85c38,0x6a4a8a,0x2f5e7a,0xb08a2a][t-1]),cx,Y+.03,bz-dir*1.6,g).castShadow=false;
  const ns=x=>{mesh(bx(.45,.5,.45),mat.wood,x,Y+.25,bz+dir*.75,g);mesh(cyl(.05,.07,.3,8),mat.dark,x,Y+.65,bz+dir*.75,g);mesh(cyl(.12,.17,.18,10),mat.glow,x,Y+.85,bz+dir*.75,g);};
  ns(cx+bw/2+.4);if(t>=2||r.suite)ns(cx-bw/2-.4);
  if(t>=2){mesh(cyl(.2,.15,.35,10),mat.red,r.x0+.45,Y+.18,(r.z0+r.z1)/2-dir*.6,g);mesh(new T.IcosahedronGeometry(.32,0),mat.green,r.x0+.45,Y+.55,(r.z0+r.z1)/2-dir*.6,g);
@@ -94,14 +94,21 @@ function realFurnish(r,g,Y,t,dir,bz,bw,cx){const PI=Math.PI,head=dir>0?PI:0,lux=
  if(t===1&&!r.suite)placeFit('bed1',g,cx,Y,bz,{w:1.2,d:2.15,ry:PI/2});else placeFit('bed3',g,cx,Y,bz,{w:bw+.15,d:2.3,ry:head});
  const ns=x=>{placeFit('nstand2',g,x,Y,bz+dir*.75,{h:.55,ry:head});placeFit('oillamp',g,x,Y+.55,bz+dir*.75,{h:.42});mesh(G.sph(.05,8,6),mat.glow,x,Y+.78,bz+dir*.75,g).castShadow=false;};
  ns(cx+bw/2+.4);if(t>=2||r.suite)ns(cx-bw/2-.4);
- mesh(bx(t===1?1.4:2.2,.015,1.1),MC([0xc9a36a,0xb85c38,0x6a4a8a][t-1]),cx,Y+.03,bz-dir*1.6,g).castShadow=false;
+ mesh(bx(t===1?1.4:2.2,.015,1.1),MC([0xc9a36a,0xb85c38,0x6a4a8a,0x2f5e7a,0xb08a2a][t-1]),cx,Y+.03,bz-dir*1.6,g).castShadow=false;
  if(t>=2){placeFit('plant',g,r.x0+.45,Y,(r.z0+r.z1)/2-dir*.6,{h:.55});placeFit('mirror',g,r.x1-.12,Y+.7,bz,{h:.85,ry:-PI/2});}
- if(lux){placeFit('armchair',g,r.x1-.6,Y,bz-dir*1.9,{h:.95,ry:-PI/2});placeFit(r.suite?'gcab':'cabinet',g,r.x0+.4,Y,r.suite?bz-dir*1.5:bz,{h:r.suite?1.7:1.15,d:1.1,ry:PI/2});}
+ if(lux){if(t>=4)placeFit('sofa',g,r.x1-.42,Y,bz-dir*1.9,{d:1.6,w:.7,ry:-PI/2});else placeFit('armchair',g,r.x1-.6,Y,bz-dir*1.9,{h:.95,ry:-PI/2});
+  placeFit(r.suite||t>=5?'gcab':'cabinet',g,r.x0+.4,Y,r.suite?bz-dir*1.5:bz,{h:r.suite||t>=5?1.7:1.15,d:1.1,ry:PI/2});}
+ // Panorama: Kronleuchter und zweite Pflanze. Baumkronen-Traum: Lichterkette rundum
+ if(t>=4&&!r.suite){placeFit('chand',g,cx,Y+2.05,bz-dir*1.5,{h:.7});mesh(G.sph(.1,8,6),mat.glow,cx,Y+2.28,bz-dir*1.5,g).castShadow=false;placeFit('plant',g,r.x1-.4,Y,bz+dir*.2,{h:.55});}
+ if(t>=5)for(let i=0;i<=10;i++){const x=r.x0+.15+(r.x1-r.x0-.3)*i/10;for(const z of [r.z0+.12,r.z1-.12])mesh(G.sph(.045,6,4),mat.glow,x,Y+2.15+Math.sin(i*.9)*.06,z,g).castShadow=false;}
  if(r.suite){mesh(bx(1.2,.03,3.2),MC(0xb3202a),cx,Y+.03,bz-dir*2.2,g).castShadow=false;const cr=new T.Group();cr.position.set(cx,Y+1.55,bz+dir*1.15);g.add(cr);mesh(cyl(.25,.25,.15,12,1),mat.gold,0,0,0,cr);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(new T.ConeGeometry(.06,.18,4),mat.gold,Math.cos(a)*.22,.15,Math.sin(a)*.22,cr);}
   if(t>=3){const c=placeFit('chand',g,cx,Y+2.05,bz-dir*1.6,{h:.75});mesh(G.sph(.12,8,6),mat.glow,cx,Y+2.3,bz-dir*1.6,g).castShadow=false;}}}
 function setDirty(r,d){r.state=d?'dirty':'free';r.cp=0;if(r.dirtyG)r.dirtyG.visible=d;}
 const rateMult=()=>.7+.1*S.rating;
-const roomPrice=r=>Math.round(r.base*[1,1.75,3][(S.tier[r.id]||1)-1]*amb()*rateMult());
+// Zimmerstufen: Preisfaktor je Stufe. Stufe 4 ab Level 8, Stufe 5 ab Level 10
+const TIER_NAME=['Einfach','Komfort','Luxus','Panorama','Baumkronen-Traum'],TIER_MULT=[1,1.75,3,4.5,6.5];
+const tierMax=()=>S.lv>=10?5:S.lv>=8?4:3;
+const roomPrice=r=>Math.round(r.base*TIER_MULT[(S.tier[r.id]||1)-1]*amb()*rateMult());
 const wc={dirty:false,uses:0,cp:0,dg:null,hk:null};
 function buildWC(){const g=sceneGroup(),x=-8,z=8;
  mesh(bx(2.8,.12,2.8),mat.plank,x,.06,z,g);
@@ -332,6 +339,9 @@ const SHOP=[
  {id:'balloon',tab:'Deko',name:'Heißluftballon',d:'Prestige: Ambiente +12 %',cost:12000,ok:()=>S.lv>=7},
  {id:'carousel',tab:'Deko',name:'Karussell',d:'Prestige: Ambiente +12 %',cost:20000,ok:()=>S.lv>=8},
  {id:'castle',tab:'Deko',name:'Märchenturm',d:'Prestige: Ambiente +12 %',cost:35000,ok:()=>S.lv>=9},
+ {id:'trainH',tab:'Personal',name:'Schulung Hauswirtschaft',d:'Putzhilfen und Toilettenfrau: je Stufe 15 % schneller unterwegs und 10 % schneller fertig.',levels:ECO.train,ok:()=>S.lv>=7&&S.shop.clean1},
+ {id:'trainS',tab:'Personal',name:'Schulung Service',d:'Kellner und Bedienung: je Stufe 15 % schneller unterwegs und 10 % schneller fertig.',levels:ECO.train,ok:()=>S.lv>=7&&S.shop.waiter},
+ {id:'trainA',tab:'Personal',name:'Schulung Außenbereich',d:'Gärtner, Bademeister, Tierpflegerin und Jäger: je Stufe 15 % schneller unterwegs und 10 % schneller fertig.',levels:ECO.train,ok:()=>S.lv>=7&&(S.shop.gardener||S.shop.lifeguard||S.shop.keeper||S.shop.hunter)},
  {id:'speed',tab:'Du',name:'Wanderschuhe',d:'Schneller laufen',levels:[100,300,800,2000],ok:()=>B('rec')},
  {id:'cap',tab:'Du',name:'Großer Rucksack & Tablett',d:'Mehr tragen',levels:[150,400,900,2000],ok:()=>B('rec')},
 ];

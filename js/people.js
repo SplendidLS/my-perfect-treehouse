@@ -33,10 +33,10 @@ function staffTask(a){const r=a.role;
    const t2=TABLES.find(t=>t.built&&t.st==='wait'&&!t.wt&&t.order===a.items[0]);if(t2){t2.wt=a;a.task=t2;return staffTask(a);}a.items=[];drawItems(a);return null;}
   const t=TABLES.find(t=>t.built&&t.st==='wait'&&!t.wt&&kitchen.stock[t.order]>0);if(t){t.wt=a;a.task=t;return{to:'KT',dur:.3,done:()=>{if(kitchen.stock[t.order]>0&&t.st==='wait'){kitchen.stock[t.order]--;a.items=[t.order];drawItems(a);}else{t.wt=null;a.task=null;}}};}return null;}
  return null;}
-function updStaff(dt){for(const a of staff){
+function updStaff(dt){for(const a of staff){a.speed=2.7*(1+ECO.trainSpeed*trainLv(a.role));
  if(a.role==='recep'){a.pos.copy(NODES.BD);a.yaw=0;}
  else if(a.busy>0){a.busy-=dt;if(a.busy<=0&&a.job){const j=a.job;a.job=null;j.done();}}
- else if(!a.route.length){const j=staffTask(a);if(j){a.job=j;go(a,route(a.node,j.to),()=>{a.node=j.to;a.busy=j.dur;});}else if(a.node!==a.home){const h=a.home;go(a,route(a.node,h),()=>{a.node=h;});}}
+ else if(!a.route.length){const j=staffTask(a);if(j){a.job=j;go(a,route(a.node,j.to),()=>{a.node=j.to;a.busy=j.dur*(1-ECO.trainWork*trainLv(a.role));});}else if(a.node!==a.home){const h=a.home;go(a,route(a.node,h),()=>{a.node=h;});}}
  moveAgent(a,dt);if(a.role==='recep')a.mesh.rotation.y=0;}
  for(const s of sellers)moveAgent(s,dt);
  for(const a of staff.concat(sellers)){if(!a.nameEl)continue;const near=hd(a.pos,P.pos)<7&&Math.abs(a.pos.y-P.pos.y)<1.5&&a.mesh.visible;if(near){const n=staffName(a.role);if(a.nameEl.textContent!==n)a.nameEl.textContent=n;place(a.nameEl,a.pos,(a.say?2.75:2.2)*a.mesh.scale.x);}else a.nameEl.style.display='none';}}

@@ -1,5 +1,13 @@
 // My Perfect Treehouse · data.js
 // ======================================================= Daten
+// Ökonomie-Stellschrauben (Balancing ohne Codeänderung, geprüft mit tools/sim)
+// tier4/tier5: Kosten für Panorama und Baumkronen-Traum als Vielfaches des Zimmer-Grundpreises
+// train: Kosten der Schulungsstufen; trainSpeed/trainWork: Tempo plus und Arbeitszeit minus je Stufe
+// goalEarn/goalEarnGrow: Level-Ziel „€ verdienen“ ab Level 8 = goalEarn · m · goalEarnGrow^(m−1), m = Level − 7
+// fest: Feste ab Level 7. Kosten = festCost Minuten Einkommen (mindestens festMin), Belohnung = Kosten · festReward, festPause Sekunden bis zum nächsten Fest
+const ECO={tier4:400,tier5:1100,train:[2000,5000,12000,30000,70000],trainSpeed:.15,trainWork:.1,goalEarn:8000,goalEarnGrow:1.12,festCost:4,festMin:1500,festReward:1.5,festPause:180};
+const TRAIN_DEPT={clean1:'trainH',clean2:'trainH',clean3:'trainH',clean4:'trainH',wclady:'trainH',recep:'trainS',waiter:'trainS',waiter2:'trainS',gardener:'trainA',lifeguard:'trainA',keeper:'trainA',hunter:'trainA'};
+const trainLv=role=>(S.shop[TRAIN_DEPT[role]]||0);
 const RD={
  WS1:{x0:-9.5,x1:-5,z0:1,z1:5,y:H,s:1,name:'Zimmer 1',base:20,corr:'WC1'},WN1:{x0:-9.5,x1:-5,z0:-5,z1:-1,y:H,s:0,name:'Zimmer 2',base:20,corr:'WC1'},
  WS2:{x0:-14,x1:-9.5,z0:1,z1:5,y:H,s:1,name:'Zimmer 3',base:26,corr:'WC2'},WN2:{x0:-14,x1:-9.5,z0:-5,z1:-1,y:H,s:0,name:'Zimmer 4',base:26,corr:'WC2'},
