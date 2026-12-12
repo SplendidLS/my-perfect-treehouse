@@ -9,7 +9,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, prune, weld, simplify, textureCompress, quantize, flatten, join, center } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
-import { MANIFEST } from './manifest.mjs';
+import { MANIFEST, TREES } from './manifest.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const OUT = path.join(ROOT, 'assets');
@@ -115,11 +115,11 @@ for (const [k, t] of Object.entries(MANIFEST.tex)) if (want(k)) index.tex[k] = a
 for (const [k, h] of Object.entries(MANIFEST.hdri)) if (want(k)) index.hdri[k] = buildHdri(k, h);
 for (const [k, m] of Object.entries(MANIFEST.models)) if (want(k)) index.models[k] = await buildModel(k, m);
 // nur noch im Manifest stehende Einträge behalten
-for (const g of ['tex', 'hdri', 'models']) for (const k of Object.keys(index[g])) if (!MANIFEST[g][k]) delete index[g][k];
+for (const g of ['tex', 'hdri', 'models']) for (const k of Object.keys(index[g])) if (!MANIFEST[g][k] && !(g === 'models' && TREES[k])) delete index[g][k];
 fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index, null, 1));
 // Quellen- und Lizenznachweis
 const credits = [];
-for (const g of ['tex', 'hdri', 'models']) for (const [k, v] of Object.entries(MANIFEST[g])) {
+for (const [g, list] of [['tex', MANIFEST.tex], ['hdri', MANIFEST.hdri], ['models', MANIFEST.models], ['models', TREES]]) for (const [k, v] of Object.entries(list)) {
   const info = api('info/' + v.id);
   credits.push(`| ${k} | [${info.name}](https://polyhaven.com/a/${v.id}) | ${Object.keys(info.authors || {}).join(', ')} |`);
 }

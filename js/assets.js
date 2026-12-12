@@ -3,7 +3,7 @@
 // Das Spiel startet sofort mit der eingebauten Grafik. Die Assets laden im Hintergrund
 // und werden eingetauscht, sobald sie da sind. Fehlt ein Asset (offline, file://),
 // bleibt einfach die eingebaute Grafik stehen.
-const ASSET_V=1;
+const ASSET_V=2;
 const AS={idx:null,tex:{},models:{},size:{},vars:{},wait:{},texWait:{},total:0,done:0,failed:0};
 const assetUrl=p=>'assets/'+p+'?v='+ASSET_V;
 const MAX_ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy());
@@ -33,13 +33,34 @@ function makeVars(k,root,isSet){root.updateMatrixWorld(true);const parts=[];root
   const c=bb.getCenter(new T.Vector3()),sz=bb.getSize(new T.Vector3()),off=new T.Matrix4().makeTranslation(-c.x,-bb.min.y,-c.z);
   return {size:sz,parts:g.map(p=>({geo:p.geometry,mat:p.material,m:new T.Matrix4().multiplyMatrices(off,p.matrixWorld)}))};});}
 // Viele Kopien als InstancedMesh. items: [{x,y,z,w,h,hmax,ry,s,v}] mit Breite w, Höhe h oder Faktor s, höchstens hmax hoch, v = Variante
+// opt: parent, shadow (false = wirft keinen Schatten), refs (Array: refs[i] = [[mesh,index,matrix],...] je Eintrag)
 const _im=new T.Matrix4(),_iq=new T.Quaternion(),_ie=new T.Euler(),_iv=new T.Vector3(),_is=new T.Vector3();
+const depthMats=new Map();// Schatten mit Blattform statt Rechteck
+function depthFor(m){if(!depthMats.has(m))depthMats.set(m,new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.map,alphaTest:m.alphaTest}));return depthMats.get(m);}
 function instModel(k,items,opt){opt=opt||{};const vars=AS.vars[k],out=[];
- vars.forEach((vr,vi)=>{const mine=items.filter((it,i)=>((it.v!==undefined?it.v:i)%vars.length)===vi);if(!mine.length)return;
-  const mats=mine.map(it=>{let s=it.w?it.w/Math.max(vr.size.x,vr.size.z):it.h?it.h/vr.size.y:(it.s||1);if(it.hmax)s=Math.min(s,it.hmax/vr.size.y);_iq.setFromEuler(_ie.set(it.rx||0,it.ry||0,it.rz||0));return new T.Matrix4().compose(_iv.set(it.x,it.y||0,it.z),_iq,_is.set(s,s*(it.sy||1),s));});
-  for(const p of vr.parts){const im=new T.InstancedMesh(p.geo,p.mat,mats.length);mats.forEach((m,i)=>{_im.multiplyMatrices(m,p.m);im.setMatrixAt(i,_im);});
+ vars.forEach((vr,vi)=>{const mine=[];items.forEach((it,i)=>{if(((it.v!==undefined?it.v:i)%vars.length)===vi)mine.push(i);});if(!mine.length)return;
+  const mats=mine.map(i=>{const it=items[i];let s=it.w?it.w/Math.max(vr.size.x,vr.size.z):it.h?it.h/vr.size.y:(it.s||1);if(it.hmax)s=Math.min(s,it.hmax/vr.size.y);
+   _iq.setFromEuler(_ie.set(it.rx||0,it.ry||0,it.rz||0));return new T.Matrix4().compose(_iv.set(it.x,it.y||0,it.z),_iq,_is.set(s,s*(it.sy||1),s));});
+  for(const p of vr.parts){const im=new T.InstancedMesh(p.geo,p.mat,mats.length);
+   mats.forEach((m,j)=>{const mm=new T.Matrix4().multiplyMatrices(m,p.m);im.setMatrixAt(j,mm);if(opt.refs)(opt.refs[mine[j]]=opt.refs[mine[j]]||[]).push([im,j,mm]);});
+   if(p.mat.alphaTest>0)im.customDepthMaterial=depthFor(p.mat);
+   im.frustumCulled=false;// three r128 prüft nur die Form eines Exemplars am Ursprung, nicht alle Kopien
    im.castShadow=opt.shadow!==false;im.receiveShadow=true;(opt.parent||scene).add(im);out.push(im);}});
  return out;}
+// Wie instModel, aber in Kacheln von cell Metern. Nur Kacheln in der Nähe der Kamera werden gezeichnet (updChunks).
+const CHUNKS=[];
+function instChunked(k,items,opt){opt=Object.assign({},opt);const cell=opt.cell||24,groups=new Map(),out=[];
+ items.forEach((it,i)=>{const key=Math.floor(it.x/cell)+','+Math.floor(it.z/cell);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);});
+ for(const idx of groups.values()){const g=new T.Group();scene.add(g);const sub=idx.map(i=>items[i]),refs=opt.refs?[]:null;
+  out.push(...instModel(k,sub,Object.assign({},opt,{parent:g,refs})));if(refs)refs.forEach((r,j)=>{(opt.refs[idx[j]]=opt.refs[idx[j]]||[]).push(...r);});
+  CHUNKS.push({g,x:sub.reduce((a,b)=>a+b.x,0)/sub.length,z:sub.reduce((a,b)=>a+b.z,0)/sub.length});}
+ return out;}
+// Sichtweite passt sich an: Läuft das Spiel dauerhaft unter 30 Bildern pro Sekunde, werden weniger Bäume gezeichnet.
+let chunkT=0,chunkK=1,fpsT=0,fpsN=0,fpsCheck=10;
+function updChunks(p,dt){fpsT+=dt;fpsN++;fpsCheck-=dt;
+ if(fpsCheck<=0){const fps=fpsN/fpsT;if(fps<28&&chunkK>.62&&CHUNKS.length){chunkK-=.13;}fpsT=0;fpsN=0;fpsCheck=6;}
+ chunkT-=dt;if(chunkT>0)return;chunkT=.25;const R2=((innerWidth<innerHeight?70:58)*chunkK)**2;for(const c of CHUNKS)c.g.visible=(c.x-p.x)**2+(c.z-p.z)**2<R2;}
+function whenModels(keys,fn){let n=keys.length;for(const k of keys)whenModel(k,()=>{if(--n===0)fn();});}
 
 // ---------------------------------------------------------------- Texturen auf Materialien
 // Kachelmuster brechen: Textur zusätzlich gedreht und größer abtasten und mit weichem Rauschen mischen

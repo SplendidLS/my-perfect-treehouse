@@ -26,3 +26,7 @@ Alle Texturen, Himmel und 3D-Modelle stammen von [Poly Haven](https://polyhaven.
 | firepit | [Stone Fire Pit](https://polyhaven.com/a/stone_fire_pit) | Sebastian Platen |
 | chest | [Treasure Chest](https://polyhaven.com/a/treasure_chest) | Rico Cilliers |
 | lantern | [Wooden Lantern 01](https://polyhaven.com/a/wooden_lantern_01) | James Ray Cock |
+| tree_a | [Tree Small 02](https://polyhaven.com/a/tree_small_02) | Rico Cilliers |
+| tree_b | [Island Tree 01](https://polyhaven.com/a/island_tree_01) | Rob Tuytel, Rico Cilliers |
+| fir | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | Rob Tuytel, Rico Cilliers |
+| fir2 | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | Rob Tuytel, Rico Cilliers |

@@ -32,3 +32,13 @@ export const MANIFEST = {
     lantern: { id: 'wooden_lantern_01', ratio: 0.5, tex: 256 },
   },
 };
+
+// Bäume: werden mit trees.mjs gebaut (Stamm vereinfacht, Krone aus Blattbüschel-Karten)
+// leaves = Muster für den Materialnamen der Blätter, clumps = Zahl der Büschel,
+// woodRatio = Anteil der Dreiecke von Stamm und Ästen, variant = nur ein Teil eines Sammel-Modells
+export const TREES = {
+  tree_a: { id: 'tree_small_02', leaves: 'leaves', clumps: 110, cardScale: 1.3, woodRatio: 0.01, woodError: 0.04 },
+};
+TREES.tree_b = { id: 'island_tree_01', leaves: 'leaves', clumps: 110, cardScale: 1.3, woodRatio: 0.004, woodError: 0.08 };
+TREES.fir = { id: 'fir_tree_01', variant: '_a_LOD0', leaves: 'twig', clumps: 170, shotScale: 0.9, cardScale: 1.4, woodRatio: 0.008, woodError: 0.04 };
+TREES.fir2 = { id: 'fir_tree_01', variant: '_b_LOD0', leaves: 'twig', clumps: 150, shotScale: 0.9, cardScale: 1.4, woodRatio: 0.008, woodError: 0.04 };

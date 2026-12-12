@@ -25,6 +25,6 @@ Steuerung: WASD oder Pfeiltasten, auf dem Handy mit dem Finger ziehen. Der Shop 
 
 ## Echte Grafik
 
-Texturen, Himmelslicht und 3D-Modelle stammen von Poly Haven (CC0, Nachweis in `assets/QUELLEN.md`). Sie liegen verkleinert in `assets/` und werden nach dem Start geladen; bis dahin und ohne Netz läuft die eingebaute Grafik. Neu erzeugen: `cd tools/assets && npm install && node build.mjs` (Auswahl in `tools/assets/manifest.mjs`).
+Texturen, Himmelslicht und 3D-Modelle stammen von Poly Haven (CC0, Nachweis in `assets/QUELLEN.md`). Sie liegen verkleinert in `assets/` und werden nach dem Start geladen; bis dahin und ohne Netz läuft die eingebaute Grafik. Neu erzeugen: `cd tools/assets && npm install && node build.mjs && node trees.mjs` (Auswahl in `tools/assets/manifest.mjs`). Die Bäume entstehen aus Fotoscans: Stamm vereinfacht, Krone aus fotografierten Blattbüscheln.
 
 Keine Build-Schritte für das Spiel selbst. three.js r128 wird von cdnjs geladen. Der Spielstand liegt versioniert im `localStorage` (Schlüssel `treehouse3d_v2`, Feld `v`) und lässt sich im Shop als Datei sichern und laden.

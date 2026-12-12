@@ -81,6 +81,22 @@
   },
   "lantern": {
    "f": "models/lantern.glb"
+  },
+  "tree_a": {
+   "f": "models/tree_a.glb",
+   "tree": true
+  },
+  "tree_b": {
+   "f": "models/tree_b.glb",
+   "tree": true
+  },
+  "fir": {
+   "f": "models/fir.glb",
+   "tree": true
+  },
+  "fir2": {
+   "f": "models/fir2.glb",
+   "tree": true
   }
  }
 }

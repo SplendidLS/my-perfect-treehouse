@@ -123,11 +123,11 @@ function frame(dt){
  update(dt);
  const far=innerWidth<innerHeight?1.4:1;camOff.set(0,13*far,11*far);
  tgt.set(P.pos.x,P.pos.y+1,P.pos.z);want.copy(tgt).add(camOff);camera.position.lerp(want,Math.min(1,dt*5));tgt.copy(camera.position).sub(camOff);camera.lookAt(tgt);
- sky.position.copy(camera.position);
+ sky.position.copy(camera.position);updChunks(tgt,dt);
  sun.position.set(P.pos.x+18,P.pos.y+32,P.pos.z+10);sun.target.position.set(P.pos.x,P.pos.y,P.pos.z);
  const onU=P.pos.y>U-1,behind=(P.pos.z<3&&Math.abs(P.pos.x)<9.5&&P.pos.z>-16)||onU,trunkB=P.pos.z<-.5&&Math.abs(P.pos.x)<4.5&&P.pos.z>-16;
  for(const m of leafMats){const op=behind?0:1;m.opacity+=(op-m.opacity)*Math.min(1,dt*6);m.depthWrite=m.opacity>.95;}
- {const lv=mat.leaf.opacity>.12;if(LEAVES[0].visible!==lv)LEAVES.forEach(l=>l.visible=lv);}
+ {const lv=leafMats[0].opacity>.12;if(LEAVES[0].visible!==lv)LEAVES.forEach(l=>l.visible=lv);}
  {const op=trunkB?.15:1;mat.bark.opacity+=(op-mat.bark.opacity)*Math.min(1,dt*6);mat.bark.depthWrite=mat.bark.opacity>.95;}
  upperHidden=!P.lift&&Math.abs(P.pos.y-H)<.5&&P.pos.x>-12&&P.pos.x<12&&P.pos.z>-12&&P.pos.z<8;
  for(const g of upperG)g.visible=!upperHidden;

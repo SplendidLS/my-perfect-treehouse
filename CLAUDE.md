@@ -8,4 +8,5 @@
 - Sprache der Oberfläche: Deutsch.
 - Echte Grafik: Assets in tools/assets/manifest.mjs eintragen und mit `node build.mjs <name>` bauen. Im Spiel nie auf ein Modell warten: `withModel(k,parent,ersatz,echt)` baut erst die eingebaute Grafik und tauscht später, `instModel()` für viele Kopien, `retex()` für Materialien. Bei geänderten Assets `ASSET_V` in js/assets.js erhöhen.
 - Sammel-Modelle von Poly Haven (mehrere Pflanzen oder Steine nebeneinander) mit `set: true` bauen; jede Variante wird dann einzeln platziert. Größe über `w` (Breite) und `hmax` steuern, nicht nur über die Höhe.
-- Poly-Haven-Pflanzen und -Bäume sind Fotoscans mit sehr vielen Dreiecken. Bäume (oft Millionen Dreiecke) eignen sich nicht direkt.
+- Poly-Haven-Bäume sind Fotoscans mit Millionen Blättern. Sie werden mit `node trees.mjs` umgebaut (Eintrag in `TREES` im Manifest): Stamm vereinfacht, Krone aus Blattbüschel-Karten, deren Bild `bake_leaves.py` in Chromium fotografiert. Ein Baum hat danach 2.000 bis 3.500 Dreiecke.
+- Bäume und Streuobjekte mit `instChunked()` setzen: Kacheln, von denen nur die nahen gezeichnet werden (`updChunks`, regelt bei unter 30 Bildern pro Sekunde die Sichtweite herunter). InstancedMesh hat `frustumCulled=false`, weil three r128 Kopien abseits des Ursprungs sonst falsch wegschneidet.
