@@ -61,3 +61,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#a8d4ec;font-family:Nu
 #assetbar i{display:block;width:120px;height:5px;margin-top:4px;background:rgba(0,0,0,.12);border-radius:3px;overflow:hidden}
 #assetbar b{display:block;height:100%;width:0;background:#6bbf59;transition:width .3s}
 #assetbar.off{opacity:0}
+
+/* Finale: Bilanz und Abspann */
+#finale{position:fixed;inset:0;background:rgba(20,30,15,.72);display:flex;align-items:center;justify-content:center;z-index:9;padding:14px}
+#finale[hidden]{display:none}
+#finale .fc{background:#fffaf0;border:4px solid #f2b33d;border-radius:22px;max-width:440px;width:100%;max-height:94vh;overflow:auto;padding:12px 18px;text-align:center;color:#3b2a14;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#finale .ft{font-size:40px;line-height:1}#finale h2{margin:4px 0 2px;font-size:23px}#finale .fs{font-size:13px;font-weight:700;color:#6b4a22;margin:6px 0}
+#finale table{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}#finale td{padding:3px 2px;border-bottom:1px solid #eadfc8;text-align:left}#finale td+td{text-align:right;font-weight:800}
+#finale .roll{height:76px;overflow:hidden;position:relative;margin:10px 0;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+#finale .roll div{position:absolute;left:0;right:0;font-size:13px;font-weight:700;animation:roll 16s linear infinite}
+@keyframes roll{from{transform:translateY(76px)}to{transform:translateY(-100%)}}
+#finGo{margin-top:6px;background:#f2b33d;border:0;border-radius:14px;padding:11px 26px;font-size:17px;font-weight:900;color:#3b2a14;cursor:pointer}

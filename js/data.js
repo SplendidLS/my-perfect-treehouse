@@ -33,7 +33,7 @@ const SPOTS=[
 ].map(([id,lv,name,cost,pos,req])=>{const r=RD[id];return{id,lv,name,cost,req,pos:pos?V(...pos):V(r.cx,r.y,(r.z0+r.z1)/2)};});
 const spotById={};SPOTS.forEach(s=>spotById[s.id]=s);
 const LVN=['','Das erste Baumhaus','Parkplatz & Toilette','Restaurant in der Krone','Garten & Kiosk','Badespaß & Tiere','Die Kronen-Etage','Feinschliff'];
-const lvName=l=>LVN[l]||('Hotel-Legende '+(l-7));
+const lvName=l=>l===15?'Die Goldene Eichel':l>15?'Ehrenrunde '+(l-15):LVN[l]||('Hotel-Legende '+(l-7));
 
 const NODES={S:[0,0,44],P1:[0,0,18],RB:[0,0,12.5],RT:[0,H,5],CW:[-3.4,H,4.3],CE:[3.4,H,4.3],W0:[-3.4,H,0],E0:[3.4,H,0],NW:[-3.4,H,-3.4],NE:[3.4,H,-3.4],NN:[0,H,-3.6],
  BW:[-2.6,H,2.3],BE:[2.6,H,2.3],BD:[0,H,2.3],WC1:[-7.25,H,0],WC2:[-11.75,H,0],EC1:[7.25,H,0],EC2:[11.75,H,0],R0:[0,H,-6],KT:[1.8,H,-12.2],KP:[-3.9,H,-12.4],

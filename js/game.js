@@ -4,7 +4,7 @@ let guestT=2,dinerT=10,familyT=15,saveT=0,checkT=0,recT=0,pickT=0,talkT=8,birdT=
 function banner(h,sub){const b=$('banner');b.innerHTML=h+(sub?`<small>${sub}</small>`:'');b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),3800);}
 function serve(t){t.st='eat';t.t=6;showTableFood(t,t.order);bubble(t.guest,'😋');sfx('serve');if(t.wait<15)praise(.02);}
 function needDish(){const need={};for(const t of TABLES)if(t.built&&t.st==='wait'&&!t.wt)need[t.order]=(need[t.order]||0)+1;if(CHAL&&CHAL.kind==='deliver'&&DISHES[CHAL.item])need[CHAL.item]=(need[CHAL.item]||0)+CHAL.need-CHAL.have;for(const k in need)need[k]-=countItem(P,k);return need;}
-function update(dt){
+function update(dt){S.stats.time=(S.stats.time||0)+dt;finTick(dt);
  TIME+=dt;
  for(const t of timers)t.t-=dt;for(let i=timers.length-1;i>=0;i--)if(timers[i].t<=0){const f=timers[i].fn;timers.splice(i,1);f();}
  // Spieler
@@ -49,7 +49,7 @@ function update(dt){
   if(t.st==='wait'){t.wait+=dt;if(countItem(P,t.order)&&onH&&Math.hypot(P.pos.x-t.x,P.pos.z-t.z)<1.9){takeItem(P,t.order);if(t.wt){t.wt.task=null;t.wt=null;}serve(t);}
    else if(t.wait>(t.guest.gourmet?40:45)){const g=t.guest;bubble(g,null);setPose(g,null);if(t.wt){t.wt.task=null;t.wt=null;}t.guest=null;t.st=null;g.pos.copy(NODES[t.id+'s']);if(g.gourmet&&CHAL&&CHAL.kind==='gourmet')CHAL.failed=true;leaveAngryTable(g,t);}}
   if(t.st==='eat'){t.t-=dt;if(t.t<=0){const g=t.guest,v=Math.round((DISHES[t.order].p+rnd(0,6))*RT_MULT[rtier()-1]);t.pile.v+=v;float(t.pile.pos,'+'+v+' €');S.stats.meals++;t.st=null;showTableFood(t,null);
-   if(g.gourmet&&g.gOrders>1){g.gOrders--;order(t);}else{if(g.gourmet){g.gOrders=0;say(g,'Magnifique! Drei Sterne für die Küche!',false,5);}t.guest=null;setPose(g,null);bubble(g,null);g.pos.copy(NODES[t.id+'s']);if(!g.plan)g.plan=planVisits(g,false);nextVisit(g,t.id+'s');}}}}
+   if(g.gourmet&&g.gOrders>1){g.gOrders--;order(t);}else{if(g.gourmet){g.gOrders=0;say(g,g.jury?'Hervorragend. Das notiere ich mir für die Jury.':'Magnifique! Drei Sterne für die Küche!',false,5);}t.guest=null;setPose(g,null);bubble(g,null);g.pos.copy(NODES[t.id+'s']);if(!g.plan)g.plan=planVisits(g,false);nextVisit(g,t.id+'s');}}}}
  // Geld einsammeln
  for(const p of piles){if(p.v>0&&hd(P.pos,p.pos)<1.8&&Math.abs(P.pos.y-p.pos.y)<1.6){S.money+=p.v;S.stats.earned+=p.v;float(P.pos.clone().setY(P.pos.y+2.4),'+'+p.v+' €');p.v=0;sfx('coin');}drawPile(p);}
  // Lieferaufgaben
@@ -108,6 +108,7 @@ function hint(){
  const wt=TABLES.find(t=>t.built&&t.st==='wait'&&!t.wt);
  if(wt){if(countItem(P,wt.order))return{t:`Servier ${DISHES[wt.order].n} am Tisch.`,p:V(wt.x,H,wt.z)};if(DISHES[wt.order].meat&&S.meat<1&&!kitchen.stock[wt.order])return{t:'Für Wildgulasch fehlt Fleisch. Jage im Wilden Wald und bring es in den Vorrat.',p:B('forest')?V(0,0,-27):NODES.KP};if(DISHES[wt.order].veg&&S.pantry<1&&!kitchen.stock[wt.order])return{t:`Für ${DISHES[wt.order].n} fehlt Gemüse. Ernte im Garten und bring es in den Vorrat der Küche.`,p:beds.find(b=>b.built&&b.grow>=1)?NODES[beds.find(b=>b.built&&b.grow>=1).node]:NODES.KP};return{t:`Ein Gast möchte ${DISHES[wt.order].n} ${DISHES[wt.order].i}. Hol es in der Küche.`,p:NODES.KT};}
  if(countItem(P,'veg')||countItem(P,'meat')||countItem(P,'mush'))return{t:'Bring Gemüse, Fleisch und Pilze in den Vorrat der Küche.',p:NODES.KP};
+ {const fh=finHint();if(fh)return fh;}
  const pl=piles.find(p=>p.v>=40);if(pl)return{t:'Sammle dein Geld ein.',p:pl.pos};
  const aff=v.find(s=>S.money>=s.cost-(S.paid[s.id]||0));if(aff)return{t:`Du kannst bauen: ${aff.name}.`+(aff.pos.y===U?' (Aufzug benutzen)':''),p:aff.pos};
  if(!S.shop.clean1&&B('WS1')&&S.money>=400)return{t:'Tipp: Im Shop kannst du eine Putzhilfe einstellen.',p:null};

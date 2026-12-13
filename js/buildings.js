@@ -150,13 +150,13 @@ function buildTable(t){const g=sceneGroup();
  withModel('rtable',g,fb=>{mesh(cyl(.75,.75,.08,20),mat.wood,t.x,H+.78,t.z,fb);mesh(cyl(.08,.12,.75,8),mat.dark,t.x,H+.38,t.z,fb);
  for(const dz of [.95,-.95]){mesh(cyl(.25,.25,.08,12),mat.red,t.x,H+.48,t.z+dz,fb);mesh(cyl(.05,.05,.45,6),mat.dark,t.x,H+.22,t.z+dz,fb);}},
  g=>whenModel('chair',()=>{placeFit('rtable',g,t.x,H,t.z,{w:1.5,h:.82});for(const dz of [.95,-.95])placeFit('chair',g,t.x,H,t.z+dz*1.05,{h:.95,ry:dz>0?Math.PI:0});restaurantDeco();}));
- t.pile=mkPile(t.x+.35,H+.85,t.z-.2);t.foodG=new T.Group();t.foodG.position.set(t.x,H+.83,t.z+.25);g.add(t.foodG);t.built=true;pop(g);restaurantDeco();}
+ t.pile=mkPile(t.x+.35,H+.85,t.z-.2);t.foodG=new T.Group();t.foodG.position.set(t.x,H+.85,t.z+.25);g.add(t.foodG);t.built=true;pop(g);restaurantDeco();}
 let restG=null;
 function restaurantDeco(){if(!B('north'))return;if(restG)scene.remove(restG);restG=sceneGroup();const g=restG,t=rtier();
  for(const tb of TABLES){if(!tb.built)continue;
-  if(t>=2){mesh(cyl(.8,.8,.3,24,1),MC(t>=4?0xfbf7ee:0xf4efe4),tb.x,H+.67,tb.z,g);if(!AS.models.chair)for(const dz of [.95,-.95]){const b=mesh(bx(.5,.55,.07),MC(t>=4?0x5a2236:0x6b4a2c),tb.x,H+.8,tb.z+dz+Math.sign(dz)*.24,g);}}
+  if(t>=2){mesh(cyl(.8,.8,.3,24,1),MC(t>=4?0xfbf7ee:0xf4efe4),tb.x,H+.69,tb.z,g);/* Oberkante H+.84, Tischplatte H+.82 */if(!AS.models.chair)for(const dz of [.95,-.95]){const b=mesh(bx(.5,.55,.07),MC(t>=4?0x5a2236:0x6b4a2c),tb.x,H+.8,tb.z+dz+Math.sign(dz)*.24,g);}}
   if(t>=3){mesh(cyl(.03,.03,.16,8),mat.white,tb.x-.25,H+.9,tb.z-.15,g);mesh(G.sph(.035,6,4),mat.glow,tb.x-.25,H+1,tb.z-.15,g);mesh(cyl(.05,.04,.14,8),M(0xbfe3f0,{transparent:true,opacity:.6}),tb.x+.25,H+.89,tb.z-.25,g);for(let i=0;i<3;i++)mesh(G.sph(.04,6,4),MC([0xe63946,0xf7d1dc,0xffffff][i]),tb.x+.25+(i-1)*.03,H+1.01,tb.z-.25,g);}
-  if(t>=4){for(const dz of [.45,-.45]){mesh(cyl(.17,.17,.01,16),mat.gold,tb.x,H+.83,tb.z+dz,g);mesh(cyl(.025,.03,.14,8),M(0xe8f4f8,{transparent:true,opacity:.55,roughness:.1}),tb.x+.22,H+.9,tb.z+dz,g);}}}
+  if(t>=4){for(const dz of [.45,-.45]){mesh(cyl(.17,.17,.012,16),mat.gold,tb.x,H+.852,tb.z+dz,g);mesh(cyl(.025,.03,.14,8),M(0xe8f4f8,{transparent:true,opacity:.55,roughness:.1}),tb.x+.22,H+.915,tb.z+dz,g);}}}
  if(t>=2){for(const [x,z] of [[-4.6,-5.4],[4.6,-5.4],[-4.6,-13.6],[4.6,-13.6]]){mesh(cyl(.05,.06,2.2,8),mat.dark,x,H+1.1,z,g);mesh(bx(.28,.38,.28),mat.glow,x,H+2.3,z,g);}}
  if(t>=3){for(let i=0;i<5;i++)for(const x of [-4.55,4.55]){mesh(cyl(.22,.17,.4,10),MC(0x8a8478),x,H+.2,-6.3-i*1.75,g);mesh(G.ico(.32,1),mat.leaf2,x,H+.62,-6.3-i*1.75,g);}
   const sm=G.sph(.06,6,4);for(let k=0;k<3;k++)for(let i=0;i<=12;i++){const x=-4.5+i*.75,z=-7-k*2.7,y=H+2.6-Math.sin(i/12*Math.PI)*.4;const b=new T.Mesh(sm,mat.glow);b.position.set(x,y,z);g.add(b);}}

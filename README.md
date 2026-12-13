@@ -14,6 +14,7 @@ Steuerung: WASD oder Pfeiltasten, auf dem Handy mit dem Finger ziehen. Der Shop 
 | css/style.css | Gestaltung der Oberfläche |
 | js/core.js | Renderer, Licht, Texturen, Materialien, Sound |
 | js/assets.js | Lädt die echte Grafik (Poly Haven) im Hintergrund nach und tauscht sie ein |
+| js/finale.js | Finale auf Level 15: Goldene Eichel, Jury-Prüfungen, Preisverleihung, Bilanz und Abspann; danach geht es weiter |
 | js/chars.js | Animierte Figuren und Tiere (Quaternius): lädt sie bei Bedarf, färbt sie ein und spielt Gehen, Laufen, Tragen, Sitzen, Liegen und Angriffe ab |
 | js/world.js | Landschaft, Wilder Wald, Bildschirm-Beschriftungen |
 | js/data.js | Räume, Bauplätze, Wegenetz, Kollision |

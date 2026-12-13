@@ -69,17 +69,20 @@ function startFest(id){const f=FESTS[id];if(!f||CHAL||festCD>0||!f.ok())return f
  startChal(Object.assign(f.make(),{kind:'deliver',t:240,reward:Math.round(cost*ECO.festReward/50)*50,fest:true}));return true;}
 function queenChal(t){return{title:'Die Königin kommt!',desc:'Bau die Königssuite in der Kronen-Etage und rüste sie auf Luxus auf.',kind:'ready',early:true,queen:true,t:t||900,reward:3000,checks:[['Königssuite gebaut',()=>B('SU')],['Königssuite auf Luxus',()=>(S.tier.SU||1)>=3],['Bewertung mindestens 3,5 ★',()=>S.rating>=3.5]],win:()=>{S.queenOK=true;spawnQueen();},fail:()=>later(200,()=>startChal(queenChal(600)))};}
 function startChal(c){if(CHAL&&!c.queen)return;if(CHAL&&c.queen){CHAL=null;}c.have=0;c.T=c.t;CHAL=c;banner('Herausforderung: '+c.title,c.desc);sfx('chal');
- if(c.kind==='gourmet'){const tb=freeTable();if(!tb){CHAL=null;return;}const g=newGuest({chef:1});g.gourmet=true;g.gOrders=3;c.guest=g;g.plan=[];tb.guest=g;go(g,route('S',tb.id+'s'),()=>{g.mesh.rotation.y=Math.PI;setPose(g,'sit');order(tb);});}}
-function endChal(ok){const c=CHAL;CHAL=null;zoneMesh.visible=false;if(c.fest)festCD=ECO.festPause;if(ok){S.money+=c.reward;S.stats.earned+=c.reward;chalEarned+=c.reward;S.stats.ch++;praise(.15);banner('Geschafft: '+c.title,'+'+fmt(c.reward)+' € Belohnung');sfx('level');if(c.win)c.win();}
+ if(c.kind==='gourmet'){const tb=freeTable();if(!tb){CHAL=null;return;}const g=newGuest(c.jury?{model:'suitF',tint:{Suit:0x2b3a67}}:{chef:1});g.gourmet=true;g.gOrders=c.orders||3;g.jury=!!c.jury;c.guest=g;g.plan=[];tb.guest=g;go(g,route('S',tb.id+'s'),()=>{g.mesh.rotation.y=Math.PI;setPose(g,'sit');order(tb);});}}
+function endChal(ok){const c=CHAL;CHAL=null;zoneMesh.visible=false;if(c.fest)festCD=ECO.festPause;if(ok&&c.fin){S.stats.ch++;praise(.1);if(!S.fin)banner('Geschafft: '+c.title.replace('Goldene Eichel: ',''),'Die Jury ist beeindruckt. Gleich folgt die letzte Prüfung.');sfx('level');if(c.win)c.win();}
+ else if(ok){S.money+=c.reward;S.stats.earned+=c.reward;chalEarned+=c.reward;S.stats.ch++;praise(.15);banner('Geschafft: '+c.title,'+'+fmt(c.reward)+' € Belohnung');sfx('level');if(c.win)c.win();}
+ else if(c.fin){banner('Nicht geschafft: '+c.title.replace('Goldene Eichel: ',''),'Die Jury gibt dir gleich eine neue Chance.');sfx('fail');if(c.fail)c.fail();}
  else{S.rating=Math.max(1,S.rating-.3);banner('Nicht geschafft: '+c.title,'Die Bewertung sinkt.');sfx('fail');if(c.fail)c.fail();}chT=rnd(120,200);save();}
 function updChal(dt){
+ if(!CHAL&&finReady()){updFinale(dt);return;}
  if(!CHAL){if(S.lv>=3){chT-=dt;if(chT<=0){const av=Object.keys(CHS).filter(k=>CHS[k].ok());if(av.length)startChal(CHS[pick(av)].make());else chT=60;}}return;}
  const c=CHAL;c.T-=dt;
  if(c.kind==='deliver'){zoneMesh.visible=true;zoneMesh.position.set(c.pos.x,.05,c.pos.z);if(c.have>=c.need)return endChal(true);if(c.T<=0)return endChal(false);}
  else if(c.kind==='ready'){if(c.early&&c.checks.every(k=>k[1]()))return endChal(true);if(c.T<=0)return endChal(c.checks.every(k=>k[1]()));}
  else if(c.kind==='gourmet'){if(c.guest&&c.guest.gOrders<=0)return endChal(true);if(c.T<=0||c.failed)return endChal(false);}}
 function drawChal(){const e=$('chal');if(!CHAL){e.hidden=true;return;}e.hidden=false;const c=CHAL,m=Math.max(0,Math.ceil(c.T)),ts=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
- let body=`<b><span>${c.title}</span><span>⏱ ${ts}</span></b><div>${c.desc}</div>`;
+ let body=`<b><span>${c.title}</span><span>${c.noTimer?'':'⏱ '+ts}</span></b><div>${c.desc}</div>`;
  if(c.kind==='deliver')body+=`<div class="${c.have>=c.need?'ok':''}">Geliefert: ${c.have}/${c.need}</div>`;
  if(c.kind==='ready')body+=c.checks.map(k=>`<div class="${k[1]()?'ok':'no'}">${k[1]()?'✓':'✗'} ${k[0]}</div>`).join('');
  if(c.kind==='gourmet')body+=`<div>Noch ${c.guest?c.guest.gOrders:3} Gerichte</div>`;
@@ -92,15 +95,15 @@ function spawnSchool(){for(let i=0;i<6;i++)later(i*.6,()=>{const k=newGuest({sca
 
 // ======================================================= Speichern
 const KEY='treehouse3d_v2';
-function saveData(){return{v:SAVE_VERSION,at:Date.now(),m:S.money,lv:S.lv,b:Object.keys(S.built),p:S.paid,t:S.tier,s:S.shop,r:S.rating,st:S.stats,gb:S.gb,pa:S.pantry,me:S.meat,q:S.queenOK,n:S.names,a:S.adv};}
-function migrate(d){if(!d||typeof d!=='object')return null;if(!d.v)d.v=2;if(d.v<3){d.n=d.n||{};d.v=3;}if(d.v<4){d.a=d.a||{};d.v=4;}return d;}
+function saveData(){return{v:SAVE_VERSION,at:Date.now(),m:S.money,lv:S.lv,b:Object.keys(S.built),p:S.paid,t:S.tier,s:S.shop,r:S.rating,st:S.stats,gb:S.gb,pa:S.pantry,me:S.meat,q:S.queenOK,n:S.names,a:S.adv,f:S.fin,w:S.won};}
+function migrate(d){if(!d||typeof d!=='object')return null;if(!d.v)d.v=2;if(d.v<3){d.n=d.n||{};d.v=3;}if(d.v<4){d.a=d.a||{};d.v=4;}if(d.v<5){d.f=d.f||0;d.w=!!d.w;d.v=5;}return d;}
 function exportSave(){save();const blob=new Blob([JSON.stringify(saveData(),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='treehouse-spielstand-'+new Date().toLocaleDateString('de-DE').replace(/\./g,'-')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 function importSave(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=migrate(JSON.parse(r.result));if(!d||!Array.isArray(d.b))throw 0;localStorage.setItem(KEY,JSON.stringify(d));location.reload();}catch(e){banner('Datei nicht lesbar','Das ist kein gültiger Spielstand.');}};r.readAsText(f);}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(saveData()));}catch(e){}}
 function load(){let d=null;try{d=migrate(JSON.parse(localStorage.getItem(KEY)));}catch(e){}if(!d)return;S.names=d.n||{};S.adv=d.a||{};
- S.money=d.m;S.lv=d.lv||1;S.paid=d.p||{};S.tier=d.t||{};S.shop=d.s||{};S.rating=d.r||4;Object.assign(S.stats,d.st||{});S.gb=d.gb||{};S.pantry=d.pa||0;S.meat=d.me||0;S.queenOK=!!d.q;
+ S.money=d.m;S.lv=d.lv||1;S.paid=d.p||{};S.tier=d.t||{};S.shop=d.s||{};S.rating=d.r||4;Object.assign(S.stats,d.st||{});S.gb=d.gb||{};S.pantry=d.pa||0;S.meat=d.me||0;S.queenOK=!!d.q;S.fin=d.f||0;S.won=!!d.w;if(S.won){S.fin=2;buildTrophy();}
  for(const s of SPOTS)if((d.b||[]).includes(s.id))complete(s,true);
  for(const k in DECO)if(S.shop[k])DECO[k]();for(const r of STAFF_IDS)if(S.shop[r])hire(r);kitchenExtras();restaurantDeco();for(const k of POOL_EXTRAS)if(S.shop[k]&&B('pool'))buildPoolExtra(k);if(S.shop.spear)equipSpear();
  if(S.lv>=6&&!S.queenOK)later(5,()=>{if(!S.queenOK)startChal(queenChal(900));});}
@@ -111,14 +114,15 @@ function goals(lv){if(lv<=3)return[];
  if(lv===4)return[{k:'meals',n:12,l:'Mahlzeiten servieren'}];
  if(lv===5)return[{k:'checkins',n:25,l:'Gäste einchecken'},{k:'ch',n:1,l:'Herausforderung meistern'}];
  if(lv===6)return[{k:'queen',n:1,l:'Besuch der Königin'}];
+ if(lv===FIN_LV)return finGoals();
  if(lv===7)return[{k:'amb',n:60,l:'Ambiente (%)'},{k:'ch',n:2,l:'Herausforderungen meistern'},{k:'lux',n:3,l:'Zimmer auf Luxus'}];
  const m=lv-7,pool=[{k:'meals',n:20+10*m,l:'Mahlzeiten servieren'},{k:'checkins',n:40+10*m,l:'Gäste einchecken'},{k:'earned',n:Math.round(ECO.goalEarn*m*Math.pow(ECO.goalEarnGrow,m-1)/1000)*1000,l:'€ verdienen'},{k:'ch',n:2+Math.floor(m/3),l:'Herausforderungen meistern'},{k:'pets',n:20+10*m,l:'Tiere gestreichelt'},{k:'harvest',n:30+10*m,l:'Gemüse geerntet'},{k:'rating',n:Math.min(4.6,3.8+.1*m),l:'Bewertung (★)'},{k:'hunted',n:5+3*m,l:'Wildtiere gejagt'},{k:'treasures',n:3+m,l:'Schätze gefunden'},{k:'lux',n:Math.min(11,3+m),l:'Zimmer auf Luxus'},{k:'pano',n:Math.min(11,m+1),l:'Zimmer auf Panorama'},{k:'train',n:Math.min(15,m+1),l:'Schulungsstufen'}];
  if(m>=3)pool.push({k:'dream',n:Math.min(11,m-2),l:'Zimmer auf Baumkronen-Traum'});
  const out=[];let i=lv*7;while(out.length<3){const g=pool[i%pool.length];if(!out.includes(g))out.push(g);i+=3;}return out;}
-function gprog(g){let have;if(g.k==='amb')have=Math.round((amb()-1)*100);else if(g.k==='rating')have=S.rating;else if(g.k==='lux'||g.k==='pano'||g.k==='dream'){const need={lux:3,pano:4,dream:5}[g.k];have=ROOMS.filter(r=>B(r.id)&&(S.tier[r.id]||1)>=need).length;}else if(g.k==='train')have=['trainH','trainS','trainA'].reduce((a,k)=>a+(S.shop[k]||0),0);else if(g.k==='queen')have=S.queenOK?1:0;else have=(S.stats[g.k]||0)-(S.gb[g.k]||0);return{have,ok:have>=g.n-1e-9};}
+function gprog(g){let have;if(g.k==='amb')have=Math.round((amb()-1)*100);else if(g.k==='rating')have=S.rating;else if(g.k==='lux'||g.k==='pano'||g.k==='dream'){const need={lux:3,pano:4,dream:5}[g.k];have=ROOMS.filter(r=>B(r.id)&&(S.tier[r.id]||1)>=need).length;}else if(g.k==='train')have=['trainH','trainS','trainA'].reduce((a,k)=>a+(S.shop[k]||0),0);else if(g.k==='queen')have=S.queenOK?1:0;else if(g.k==='fin')have=S.fin||0;else have=(S.stats[g.k]||0)-(S.gb[g.k]||0);return{have,ok:have>=g.n-1e-9};}
 function levelDone(){const sp=SPOTS.filter(s=>s.lv===S.lv);return sp.every(s=>B(s.id))&&goals(S.lv).every(g=>gprog(g).ok);}
 function levelUp(){S.lv++;S.gb=Object.assign({},S.stats);const bonus=S.lv>=4?150*S.lv:0;S.money+=bonus;
- const news={2:'Neu: Parkplatz, Toilettenhaus, Ostflügel und mehr Zimmer.',3:'Neu: Restaurant-Terrasse, Küche, Tische und Luxuszimmer.',4:'Neu: Gemüsegarten, Kiosk, Tisch 4 und Salatbar im Shop.',5:'Neu: Pool, Streichelzoo, Permakultur und Suppentopf.',6:'Neu: Kronen-Etage mit Turmzimmern, Modegeschäft und Königssuite.',7:'Neu: Pizzaofen, mehr Personal und Deko.'}[S.lv]||'Neue Ziele warten. Dein Hotel wird zur Legende!';
+ const news={2:'Neu: Parkplatz, Toilettenhaus, Ostflügel und mehr Zimmer.',3:'Neu: Restaurant-Terrasse, Küche, Tische und Luxuszimmer.',4:'Neu: Gemüsegarten, Kiosk, Tisch 4 und Salatbar im Shop.',5:'Neu: Pool, Streichelzoo, Permakultur und Suppentopf.',6:'Neu: Kronen-Etage mit Turmzimmern, Modegeschäft und Königssuite.',7:'Neu: Pizzaofen, mehr Personal und Deko.',[FIN_LV]:'Die Jury der Goldenen Eichel hat sich angekündigt. Gewinnst du den Preis für das beste Baumhaushotel?',[FIN_LV+1]:'Dein Resort ist ausgezeichnet. Spiel weiter, so lange du willst.'}[S.lv]||'Neue Ziele warten. Dein Hotel wird zur Legende!';
  banner(`Level ${S.lv}: ${lvName(S.lv)}`,news+(bonus?` Bonus: +${fmt(bonus)} €`:''));sfx('level');
  if(S.lv===6&&!S.queenOK)later(6,()=>{if(!S.queenOK)startChal(queenChal(900));});save();}
 // ======================================================= Cheat: Sprung zum nächsten Level
